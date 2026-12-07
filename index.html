@@ -309,9 +309,6 @@
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo Diário Consolidado — B2B O&amp;M</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Fórmula aplicada: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400 font-mono">Estoque(d) = máx(0, Estoque(d-1) + Entrante(d) - Produzido(d))</code>
-          </p>
         </div>
         <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer self-start sm:self-auto">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -322,16 +319,16 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-center border-collapse">
           <thead>
             <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3.5 px-4">Dia</th>
-              <th class="py-3.5 px-4 text-right">Entrante (Abertura)</th>
-              <th class="py-3.5 px-4 text-right">Produzido (Encerramento)</th>
-              <th class="py-3.5 px-4 text-right">Saldo do Dia</th>
-              <th class="py-3.5 px-4 text-right">Estoque Restante Acumulado</th>
+              <th class="py-3.5 px-4 text-center">Dia</th>
+              <th class="py-3.5 px-4 text-center">Entrante (Abertura)</th>
+              <th class="py-3.5 px-4 text-center">Produzido (Encerramento)</th>
+              <th class="py-3.5 px-4 text-center">Saldo do Dia</th>
+              <th class="py-3.5 px-4 text-center">Estoque Restante Acumulado</th>
               <th class="py-3.5 px-4 text-center">Status da Fila</th>
-              <th class="py-3.5 px-4 text-right">TMA do Dia</th>
+              <th class="py-3.5 px-4 text-center">TMA do Dia</th>
             </tr>
           </thead>
           <tbody id="daily-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
@@ -356,15 +353,15 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-center border-collapse">
           <thead>
             <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3.5 px-4">Cluster</th>
-              <th class="py-3.5 px-4 text-right">Entrante</th>
-              <th class="py-3.5 px-4 text-right">Produzido</th>
-              <th class="py-3.5 px-4 text-right">Estoque Restante</th>
-              <th class="py-3.5 px-4 text-right">Taxa de Vazão</th>
-              <th class="py-3.5 px-4 text-right">TMA Médio</th>
+              <th class="py-3.5 px-4 text-center">Cluster</th>
+              <th class="py-3.5 px-4 text-center">Entrante</th>
+              <th class="py-3.5 px-4 text-center">Produzido</th>
+              <th class="py-3.5 px-4 text-center">Estoque Restante</th>
+              <th class="py-3.5 px-4 text-center">Taxa de Vazão</th>
+              <th class="py-3.5 px-4 text-center">TMA Médio</th>
             </tr>
           </thead>
           <tbody id="cluster-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
@@ -404,16 +401,16 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+        <table class="w-full text-center border-collapse">
           <thead>
             <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3 px-4">Nº BD</th>
-              <th class="py-3 px-4">Cliente</th>
-              <th class="py-3 px-4">Cluster</th>
-              <th class="py-3 px-4">Data/Hora Abertura</th>
+              <th class="py-3 px-4 text-center">Nº BD</th>
+              <th class="py-3 px-4 text-center">Cliente</th>
+              <th class="py-3 px-4 text-center">Cluster</th>
+              <th class="py-3 px-4 text-center">Data/Hora Abertura</th>
               <th class="py-3 px-4 text-center">Dia Abertura</th>
               <th class="py-3 px-4 text-center">Gestor</th>
-              <th class="py-3 px-4 text-right">Status</th>
+              <th class="py-3 px-4 text-center">Status</th>
             </tr>
           </thead>
           <tbody id="open-bds-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
@@ -987,17 +984,17 @@
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50 dark:hover:bg-slate-850/60 transition";
         tr.innerHTML = `
-          <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${row.label}/2026</td>
-          <td class="py-3 px-4 text-right font-medium text-blue-600 dark:text-blue-400">${row.entrante}</td>
-          <td class="py-3 px-4 text-right font-medium text-emerald-600 dark:text-emerald-400">${row.produzido}</td>
-          <td class="py-3 px-4 text-right">${saldoBadge}</td>
-          <td class="py-3 px-4 text-right">
-            <span class="inline-block min-w-[2.5rem] text-center px-2.5 py-0.5 rounded-lg font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+          <td class="py-3 px-4 text-center font-semibold text-slate-900 dark:text-white">${row.label}/2026</td>
+          <td class="py-3 px-4 text-center font-medium text-blue-600 dark:text-blue-400">${row.entrante}</td>
+          <td class="py-3 px-4 text-center font-medium text-emerald-600 dark:text-emerald-400">${row.produzido}</td>
+          <td class="py-3 px-4 text-center">${saldoBadge}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-0.5 rounded-lg font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
               ${row.estoqueRestante}
             </span>
           </td>
           <td class="py-3 px-4 text-center">${statusPill}</td>
-          <td class="py-3 px-4 text-right text-slate-600 dark:text-slate-300 text-xs font-mono">${formatMinutesToHours(row.tmaMin)} (${row.tmaMin}m)</td>
+          <td class="py-3 px-4 text-center text-slate-600 dark:text-slate-300 text-xs font-mono">${formatMinutesToHours(row.tmaMin)} (${row.tmaMin}m)</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1013,17 +1010,17 @@
 
       tfoot.innerHTML = `
         <tr>
-          <td class="py-3.5 px-4 text-slate-900 dark:text-white">TOTAL PERÍODO</td>
-          <td class="py-3.5 px-4 text-right text-blue-600 dark:text-blue-400">${sumEntrante}</td>
-          <td class="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400">${sumProduzido}</td>
-          <td class="py-3.5 px-4 text-right text-slate-700 dark:text-slate-200">${totalSaldoStr}</td>
-          <td class="py-3.5 px-4 text-right">
-            <span class="inline-block min-w-[2.5rem] text-center px-2.5 py-0.5 rounded-lg font-extrabold bg-amber-500 text-slate-950">
+          <td class="py-3.5 px-4 text-center text-slate-900 dark:text-white">TOTAL PERÍODO</td>
+          <td class="py-3.5 px-4 text-center text-blue-600 dark:text-blue-400">${sumEntrante}</td>
+          <td class="py-3.5 px-4 text-center text-emerald-600 dark:text-emerald-400">${sumProduzido}</td>
+          <td class="py-3.5 px-4 text-center text-slate-700 dark:text-slate-200">${totalSaldoStr}</td>
+          <td class="py-3.5 px-4 text-center">
+            <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-0.5 rounded-lg font-extrabold bg-amber-500 text-slate-950">
               ${finalEstoque}
             </span>
           </td>
           <td class="py-3.5 px-4 text-center text-xs text-slate-500 dark:text-slate-400">Saldo Final</td>
-          <td class="py-3.5 px-4 text-right text-xs font-mono text-slate-700 dark:text-slate-200">${formatMinutesToHours(overallTma)} (${overallTma}m)</td>
+          <td class="py-3.5 px-4 text-center text-xs font-mono text-slate-700 dark:text-slate-200">${formatMinutesToHours(overallTma)} (${overallTma}m)</td>
         </tr>
       `;
     }
@@ -1037,16 +1034,16 @@
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50 dark:hover:bg-slate-850/60 transition";
         tr.innerHTML = `
-          <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${item.cluster}</td>
-          <td class="py-3 px-4 text-right font-medium text-blue-600 dark:text-blue-400">${item.entrante}</td>
-          <td class="py-3 px-4 text-right font-medium text-emerald-600 dark:text-emerald-400">${item.produzido}</td>
-          <td class="py-3 px-4 text-right">
-            <span class="inline-block min-w-[2.25rem] text-center px-2 py-0.5 rounded-lg font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+          <td class="py-3 px-4 text-center font-semibold text-slate-900 dark:text-white">${item.cluster}</td>
+          <td class="py-3 px-4 text-center font-medium text-blue-600 dark:text-blue-400">${item.entrante}</td>
+          <td class="py-3 px-4 text-center font-medium text-emerald-600 dark:text-emerald-400">${item.produzido}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-lg font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
               ${item.estoque}
             </span>
           </td>
-          <td class="py-3 px-4 text-right font-semibold text-indigo-600 dark:text-indigo-400">${item.vazao}%</td>
-          <td class="py-3 px-4 text-right text-slate-600 dark:text-slate-300 text-xs font-mono">${formatMinutesToHours(item.tmaMin)} (${item.tmaMin}m)</td>
+          <td class="py-3 px-4 text-center font-semibold text-indigo-600 dark:text-indigo-400">${item.vazao}%</td>
+          <td class="py-3 px-4 text-center text-slate-600 dark:text-slate-300 text-xs font-mono">${formatMinutesToHours(item.tmaMin)} (${item.tmaMin}m)</td>
         `;
         tbody.appendChild(tr);
       });
@@ -1458,18 +1455,18 @@
         const tr = document.createElement("tr");
         tr.className = "hover:bg-slate-50 dark:hover:bg-slate-850/60 transition";
         tr.innerHTML = `
-          <td class="py-3 px-4 font-mono font-bold text-blue-600 dark:text-blue-400">${item.bd}</td>
-          <td class="py-3 px-4 font-medium text-slate-800 dark:text-slate-200 max-w-xs truncate" title="${item.cliente}">${item.cliente}</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <td class="py-3 px-4 text-center font-mono font-bold text-blue-600 dark:text-blue-400">${item.bd}</td>
+          <td class="py-3 px-4 text-center font-medium text-slate-800 dark:text-slate-200 max-w-xs mx-auto truncate" title="${item.cliente}">${item.cliente}</td>
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
               ${item.cluster}
             </span>
           </td>
-          <td class="py-3 px-4 text-xs font-mono text-slate-600 dark:text-slate-300">${item.dataInicio}</td>
+          <td class="py-3 px-4 text-center text-xs font-mono text-slate-600 dark:text-slate-300">${item.dataInicio}</td>
           <td class="py-3 px-4 text-center font-semibold">Dia ${String(item.diaAbertura).padStart(2, "0")}</td>
           <td class="py-3 px-4 text-center text-xs font-medium text-slate-500 dark:text-slate-400">${item.gestor}</td>
-          <td class="py-3 px-4 text-right">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+          <td class="py-3 px-4 text-center">
+            <span class="inline-flex items-center justify-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
               Em Fila
             </span>
