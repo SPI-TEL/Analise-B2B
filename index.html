@@ -10,8 +10,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Chart.js DataLabels Plugin v2 -->
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-  <!-- SheetJS (XLSX) para Planilha Excel Multi-Abas -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- ExcelJS para Planilha Excel Executiva com Aba Dashboard e Imagens Embutidas -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <!-- html2canvas & jsPDF para Relatório Visual PDF e PNG em Alta Resolução -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -136,7 +136,7 @@
                   </span>
                   <div>
                     <p class="text-xs font-bold text-slate-900 dark:text-white">Planilha Excel (.xlsx)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">4 abas: Resumo Diário, Cluster, Abertos e Base</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Aba Dashboard (Gráficos + Resumos) e 4 abas analíticas</p>
                   </div>
                 </button>
 
@@ -1601,7 +1601,7 @@
       try {
         if (mode === "xlsx") {
           setExportLoading(true, "Gerando Excel...");
-          exportExcelWorkbook();
+          await exportExcelWorkbook();
         } else if (mode === "pdf") {
           setExportLoading(true, "Gerando PDF...");
           await exportPanelPDF();
@@ -1613,177 +1613,850 @@
           exportIndividualChartsPNG();
         } else if (mode === "all") {
           setExportLoading(true, "Gerando Excel + PDF...");
-          exportExcelWorkbook();
+          await exportExcelWorkbook();
           await exportPanelPDF();
           showToast("Pacote completo (Excel + PDF Visual) exportado!", "success");
         }
       } catch (err) {
         console.error("Erro na exportação:", err);
-        showToast("Não foi possível concluir a exportação. Tente novamente.", "error");
+        showToast("Ocorreu um erro ao gerar o arquivo de exportação.", "error");
       } finally {
         setExportLoading(false, "Exportar Relatório");
       }
     }
 
-    function exportExcelWorkbook() {
-      if (typeof XLSX === "undefined") {
-        showToast("Biblioteca Excel indisponível no momento.", "error");
+    // =========================================================================
+    // RENDERIZAÇÃO LIMPA EM TEMA CLARO PARA EMBUTIR GRÁFICOS NO EXCEL
+    // =========================================================================
+    function renderCleanLightChartBase64(type) {
+      return new Promise((resolve) => {
+        const offCanvas = document.createElement("canvas");
+        offCanvas.width = type === "combo" ? 1120 : type === "cluster" ? 760 : 1120;
+        offCanvas.height = type === "tma" ? 380 : 460;
+        const ctx = offCanvas.getContext("2d");
+
+        const whiteBgPlugin = {
+          id: "solidWhiteBg",
+          beforeDraw: (chart) => {
+            const c = chart.ctx;
+            c.save();
+            c.globalCompositeOperation = "destination-over";
+            c.fillStyle = "#ffffff";
+            c.fillRect(0, 0, chart.width, chart.height);
+            c.restore();
+          }
+        };
+
+        const textColor = "#1e293b";
+        const gridColor = "rgba(148, 163, 184, 0.28)";
+        let tempChart = null;
+
+        if (type === "combo") {
+          const labels = dailyMetrics.map(d => d.label);
+          const entranteData = dailyMetrics.map(d => d.entrante);
+          const produzidoData = dailyMetrics.map(d => d.produzido);
+          const estoqueData = dailyMetrics.map(d => d.estoqueRestante);
+          const maxVal = Math.max(10, ...entranteData, ...produzidoData, ...estoqueData);
+          const suggestedMax = Math.ceil((maxVal * 1.2) / 20) * 20;
+
+          tempChart = new Chart(ctx, {
+            type: "bar",
+            plugins: [whiteBgPlugin],
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "Entrante (Abertura)",
+                  data: entranteData,
+                  backgroundColor: "rgba(37, 99, 235, 0.88)",
+                  borderColor: "#1d4ed8",
+                  borderWidth: 1,
+                  borderRadius: 6,
+                  order: 2,
+                  datalabels: {
+                    display: true,
+                    anchor: "end",
+                    align: "top",
+                    offset: 3,
+                    color: "#1d4ed8",
+                    font: { weight: "bold", size: 12 }
+                  }
+                },
+                {
+                  label: "Produzido (Encerramento)",
+                  data: produzidoData,
+                  backgroundColor: "rgba(5, 150, 105, 0.88)",
+                  borderColor: "#047857",
+                  borderWidth: 1,
+                  borderRadius: 6,
+                  order: 3,
+                  datalabels: {
+                    display: true,
+                    anchor: "end",
+                    align: "top",
+                    offset: 3,
+                    color: "#047857",
+                    font: { weight: "bold", size: 12 }
+                  }
+                },
+                {
+                  type: "line",
+                  label: "Estoque Restante Acumulado",
+                  data: estoqueData,
+                  borderColor: "#d97706",
+                  backgroundColor: "#f59e0b",
+                  borderWidth: 3,
+                  pointRadius: 6,
+                  pointBackgroundColor: "#fbbf24",
+                  pointBorderColor: "#ffffff",
+                  pointBorderWidth: 2,
+                  tension: 0.25,
+                  order: 1,
+                  datalabels: {
+                    display: true,
+                    anchor: "end",
+                    align: "top",
+                    offset: 7,
+                    backgroundColor: "#f59e0b",
+                    borderRadius: 6,
+                    padding: { top: 2, bottom: 2, left: 7, right: 7 },
+                    color: "#0f172a",
+                    font: { weight: "800", size: 12 }
+                  }
+                }
+              ]
+            },
+            options: {
+              responsive: false,
+              animation: false,
+              layout: { padding: { top: 28, right: 16, left: 10, bottom: 8 } },
+              plugins: {
+                title: {
+                  display: true,
+                  text: "Evolução Diária: Entrante × Produzido × Estoque Restante",
+                  color: "#0f172a",
+                  font: { size: 15, weight: "bold" },
+                  padding: { bottom: 10 }
+                },
+                legend: {
+                  display: true,
+                  position: "top",
+                  labels: { color: textColor, font: { size: 12, weight: "600" } }
+                }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: textColor, font: { weight: "700", size: 12 } }
+                },
+                y: {
+                  beginAtZero: true,
+                  suggestedMax,
+                  grid: { color: gridColor },
+                  ticks: { color: textColor, font: { size: 11 } }
+                }
+              }
+            }
+          });
+        } else if (type === "cluster") {
+          const labels = clusterMetricsList.map(c => c.cluster);
+          const entranteData = clusterMetricsList.map(c => c.entrante);
+          const produzidoData = clusterMetricsList.map(c => c.produzido);
+          const estoqueData = clusterMetricsList.map(c => c.estoque);
+          const maxVol = Math.max(10, ...entranteData, ...produzidoData);
+
+          tempChart = new Chart(ctx, {
+            type: "bar",
+            plugins: [whiteBgPlugin],
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "Entrante",
+                  data: entranteData,
+                  backgroundColor: "rgba(37, 99, 235, 0.88)",
+                  borderRadius: 4,
+                  datalabels: {
+                    display: true,
+                    anchor: "end",
+                    align: "right",
+                    offset: 4,
+                    color: "#1d4ed8",
+                    font: { weight: "bold", size: 11 }
+                  }
+                },
+                {
+                  label: "Produzido",
+                  data: produzidoData,
+                  backgroundColor: "rgba(5, 150, 105, 0.88)",
+                  borderRadius: 4,
+                  datalabels: {
+                    display: true,
+                    anchor: "end",
+                    align: "right",
+                    offset: 4,
+                    color: "#047857",
+                    font: { weight: "bold", size: 11 }
+                  }
+                },
+                {
+                  label: "Estoque",
+                  data: estoqueData,
+                  backgroundColor: "rgba(245, 158, 11, 0.92)",
+                  borderRadius: 4,
+                  datalabels: {
+                    display: (c) => c.dataset.data[c.dataIndex] > 0,
+                    anchor: "end",
+                    align: "right",
+                    offset: 4,
+                    color: "#b45309",
+                    font: { weight: "bold", size: 11 }
+                  }
+                }
+              ]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: false,
+              animation: false,
+              layout: { padding: { top: 12, right: 44, left: 8, bottom: 8 } },
+              plugins: {
+                title: {
+                  display: true,
+                  text: "Comparativo por Cluster (Entrante × Produzido × Estoque)",
+                  color: "#0f172a",
+                  font: { size: 14, weight: "bold" },
+                  padding: { bottom: 8 }
+                },
+                legend: {
+                  position: "bottom",
+                  labels: { color: textColor, boxWidth: 12, font: { size: 11, weight: "600" } }
+                }
+              },
+              scales: {
+                x: {
+                  beginAtZero: true,
+                  suggestedMax: Math.ceil(maxVol * 1.2),
+                  grid: { color: gridColor },
+                  ticks: { color: textColor, font: { size: 11 } }
+                },
+                y: {
+                  grid: { display: false },
+                  ticks: { color: textColor, font: { weight: "700", size: 11 } }
+                }
+              }
+            }
+          });
+        } else if (type === "tma") {
+          const labels = dailyMetrics.map(d => d.label);
+          const tmaData = dailyMetrics.map(d => d.tmaMin);
+          const maxTma = Math.max(60, ...tmaData);
+
+          tempChart = new Chart(ctx, {
+            type: "bar",
+            plugins: [whiteBgPlugin],
+            data: {
+              labels,
+              datasets: [
+                {
+                  label: "TMA Médio (min)",
+                  data: tmaData,
+                  backgroundColor: "rgba(147, 51, 234, 0.88)",
+                  borderColor: "#7e22ce",
+                  borderWidth: 1,
+                  borderRadius: 8,
+                  maxBarThickness: 64,
+                  datalabels: {
+                    display: true,
+                    anchor: "end",
+                    align: "top",
+                    offset: 4,
+                    color: "#6b21a8",
+                    font: { weight: "bold", size: 12 },
+                    formatter: (val) => `${val}m (${formatMinutesToHours(val)})`
+                  }
+                }
+              ]
+            },
+            options: {
+              responsive: false,
+              animation: false,
+              layout: { padding: { top: 28, right: 16, left: 10, bottom: 8 } },
+              plugins: {
+                title: {
+                  display: true,
+                  text: "Tempo Médio de Atendimento (TMA) — Evolução Diária",
+                  color: "#0f172a",
+                  font: { size: 15, weight: "bold" },
+                  padding: { bottom: 10 }
+                },
+                legend: { display: false }
+              },
+              scales: {
+                x: {
+                  grid: { display: false },
+                  ticks: { color: textColor, font: { weight: "700", size: 12 } }
+                },
+                y: {
+                  beginAtZero: true,
+                  suggestedMax: Math.ceil(maxTma * 1.24),
+                  grid: { color: gridColor },
+                  ticks: { color: textColor, font: { size: 11 } }
+                }
+              }
+            }
+          });
+        }
+
+        const base64 = offCanvas.toDataURL("image/png");
+        if (tempChart) tempChart.destroy();
+        resolve(base64);
+      });
+    }
+
+    async function exportExcelWorkbook() {
+      if (typeof ExcelJS === "undefined") {
+        showToast("Biblioteca ExcelJS indisponível no momento.", "error");
         return;
       }
 
-      const wb = XLSX.utils.book_new();
+      const wb = new ExcelJS.Workbook();
+      wb.creator = "Portal Executivo B2B O&M";
+      wb.created = new Date();
 
-      const dailyRows = dailyMetrics.map(d => ({
-        "Dia": `${d.label}/2026`,
-        "Entrante (Abertura)": d.entrante,
-        "Produzido (Encerramento)": d.produzido,
-        "Saldo do Dia": d.saldoDia,
-        "Estoque Restante Acumulado": d.estoqueRestante,
-        "Status da Fila": d.saldoDia > 0 ? "Acúmulo" : d.saldoDia < 0 ? "Redução Fila" : "Equilíbrio",
-        "TMA Médio (min)": d.tmaMin,
-        "TMA Médio (h:m)": formatMinutesToHours(d.tmaMin)
-      }));
+      const thinBorder = {
+        top: { style: "thin", color: { argb: "FFCBD5E1" } },
+        left: { style: "thin", color: { argb: "FFCBD5E1" } },
+        bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
+        right: { style: "thin", color: { argb: "FFCBD5E1" } }
+      };
+
+      const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
+      const subHeaderFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
+      const zebraFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
+      const totalFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+
+      // =======================================================================
+      // ABA 1: DASHBOARD EXECUTIVO (CABEÇALHO + KPIS + 3 GRÁFICOS + 2 TABELAS)
+      // =======================================================================
+      const wsDash = wb.addWorksheet("Dashboard", {
+        views: [{ showGridLines: true }]
+      });
+
+      wsDash.columns = [
+        { width: 24 }, // A
+        { width: 20 }, // B
+        { width: 22 }, // C
+        { width: 18 }, // D
+        { width: 24 }, // E
+        { width: 20 }, // F
+        { width: 22 }, // G
+        { width: 6 },  // H (espaçador)
+        { width: 24 }, // I
+        { width: 15 }, // J
+        { width: 15 }, // K
+        { width: 17 }, // L
+        { width: 17 }, // M
+        { width: 20 }  // N
+      ];
+
+      // 1. Cabeçalho Executivo (Linhas 1 a 2)
+      wsDash.mergeCells("A1:N1");
+      const titleCell = wsDash.getCell("A1");
+      titleCell.value = "PAINEL EXECUTIVO B2B O&M — ENTRANTE × PRODUZIDO × ESTOQUE RESTANTE";
+      titleCell.font = { name: "Calibri", size: 15, bold: true, color: { argb: "FFFFFFFF" } };
+      titleCell.fill = headerFill;
+      titleCell.alignment = { vertical: "middle", horizontal: "center" };
+      wsDash.getRow(1).height = 32;
+
+      const selGestor = document.getElementById("filter-gestor").value;
+      const selCluster = document.getElementById("filter-cluster").value;
+      const selDia = document.getElementById("filter-dia").value;
+      const nowStr = new Date().toLocaleString("pt-BR");
+      const filterDesc = `Gestor: ${selGestor === "ALL" ? "Todos" : selGestor}  |  Cluster: ${selCluster === "ALL" ? "Todos" : selCluster}  |  Período: ${selDia === "ALL" ? "Todos os Dias" : `Dia ${String(selDia).padStart(2, "0")}/12/2026`}  |  Extraído em: ${nowStr}`;
+
+      wsDash.mergeCells("A2:N2");
+      const subTitleCell = wsDash.getCell("A2");
+      subTitleCell.value = filterDesc;
+      subTitleCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE2E8F0" } };
+      subTitleCell.fill = subHeaderFill;
+      subTitleCell.alignment = { vertical: "middle", horizontal: "center" };
+      wsDash.getRow(2).height = 22;
+
+      // 2. Bloco de KPIs (Linhas 4 a 6)
       const totalEntrante = dailyMetrics.reduce((a, b) => a + b.entrante, 0);
       const totalProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
       const estoqueFinal = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueRestante : 0;
-      dailyRows.push({
-        "Dia": "TOTAL PERÍODO",
-        "Entrante (Abertura)": totalEntrante,
-        "Produzido (Encerramento)": totalProduzido,
-        "Saldo do Dia": totalEntrante - totalProduzido,
-        "Estoque Restante Acumulado": estoqueFinal,
-        "Status da Fila": "Saldo Final",
-        "TMA Médio (min)": "",
-        "TMA Médio (h:m)": ""
+      const vazaoPct = totalEntrante > 0 ? `${((totalProduzido / totalEntrante) * 100).toFixed(1).replace(".", ",")}%` : "100,0%";
+      const closedAll = filteredRecords.filter(r => r.diaEncerramento > 0 && r.tempoProd !== null && !isNaN(r.tempoProd));
+      const overallTma = closedAll.length > 0
+        ? Math.round(closedAll.reduce((a, b) => a + b.tempoProd, 0) / closedAll.length)
+        : 0;
+
+      const kpiCards = [
+        { cols: ["A", "B"], label: "TOTAL ENTRANTE", val: totalEntrante, sub: "BDs abertos no período", bg: "FFEFF6FF", accent: "FF1D4ED8" },
+        { cols: ["C", "D"], label: "TOTAL PRODUZIDO", val: totalProduzido, sub: "BDs baixados", bg: "FFECFDF5", accent: "FF047857" },
+        { cols: ["E", "F"], label: "ESTOQUE RESTANTE", val: estoqueFinal, sub: "Fila acumulada atual", bg: "FFFFFBEB", accent: "FFB45309" },
+        { cols: ["G", "I"], label: "TAXA DE VAZÃO", val: vazaoPct, sub: "Produzido ÷ Entrante", bg: "FFEEF2FF", accent: "FF4338CA" },
+        { cols: ["J", "N"], label: "TMA MÉDIO", val: `${formatMinutesToHours(overallTma)} (${overallTma}m)`, sub: "Tempo médio de produção", bg: "FFFAF5FF", accent: "FF6B21A8" }
+      ];
+
+      wsDash.getRow(4).height = 20;
+      wsDash.getRow(5).height = 28;
+      wsDash.getRow(6).height = 18;
+
+      kpiCards.forEach(k => {
+        const rangeTitle = `${k.cols[0]}4:${k.cols[1]}4`;
+        const rangeVal = `${k.cols[0]}5:${k.cols[1]}5`;
+        const rangeSub = `${k.cols[0]}6:${k.cols[1]}6`;
+
+        wsDash.mergeCells(rangeTitle);
+        wsDash.mergeCells(rangeVal);
+        wsDash.mergeCells(rangeSub);
+
+        const cTitle = wsDash.getCell(`${k.cols[0]}4`);
+        cTitle.value = k.label;
+        cTitle.font = { name: "Calibri", size: 9, bold: true, color: { argb: "FF475569" } };
+        cTitle.alignment = { horizontal: "center", vertical: "middle" };
+
+        const cVal = wsDash.getCell(`${k.cols[0]}5`);
+        cVal.value = k.val;
+        cVal.font = { name: "Calibri", size: 16, bold: true, color: { argb: k.accent } };
+        cVal.alignment = { horizontal: "center", vertical: "middle" };
+
+        const cSub = wsDash.getCell(`${k.cols[0]}6`);
+        cSub.value = k.sub;
+        cSub.font = { name: "Calibri", size: 9, color: { argb: "FF64748B" } };
+        cSub.alignment = { horizontal: "center", vertical: "middle" };
+
+        // Estiliza fundo e bordas do card KPI
+        const startColIdx = wsDash.getColumn(k.cols[0]).number;
+        const endColIdx = wsDash.getColumn(k.cols[1]).number;
+        for (let r = 4; r <= 6; r++) {
+          for (let c = startColIdx; c <= endColIdx; c++) {
+            const cell = wsDash.getRow(r).getCell(c);
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: k.bg } };
+            cell.border = {
+              top: r === 4 ? { style: "medium", color: { argb: k.accent } } : undefined,
+              bottom: r === 6 ? { style: "thin", color: { argb: "FFCBD5E1" } } : undefined,
+              left: c === startColIdx ? { style: "thin", color: { argb: "FFCBD5E1" } } : undefined,
+              right: c === endColIdx ? { style: "thin", color: { argb: "FFCBD5E1" } } : undefined
+            };
+          }
+        }
       });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(dailyRows), "Resumo_Diario");
 
-      const clusterRows = clusterMetricsList.map(c => ({
-        "Cluster": c.cluster,
-        "Entrante": c.entrante,
-        "Produzido": c.produzido,
-        "Estoque Restante": c.estoque,
-        "Taxa de Vazão (%)": `${c.vazao}%`,
-        "TMA Médio (min)": c.tmaMin,
-        "TMA Médio (h:m)": formatMinutesToHours(c.tmaMin)
+      // 3. Renderizar e Embutir os 3 Gráficos em Alta Resolução (Fundo Claro)
+      const [imgComboB64, imgClusterB64, imgTmaB64] = await Promise.all([
+        renderCleanLightChartBase64("combo"),
+        renderCleanLightChartBase64("cluster"),
+        renderCleanLightChartBase64("tma")
+      ]);
+
+      const idCombo = wb.addImage({ base64: imgComboB64, extension: "png" });
+      const idCluster = wb.addImage({ base64: imgClusterB64, extension: "png" });
+      const idTma = wb.addImage({ base64: imgTmaB64, extension: "png" });
+
+      // Gráfico 1 (Evolução Diária) à esquerda: Colunas A..G (0..7), Linhas 8..24
+      wsDash.addImage(idCombo, {
+        tl: { col: 0, row: 7 },
+        ext: { width: 760, height: 325 }
+      });
+
+      // Gráfico 2 (Comparativo por Cluster) à direita: Colunas I..N (8..14), Linhas 8..24
+      wsDash.addImage(idCluster, {
+        tl: { col: 8, row: 7 },
+        ext: { width: 560, height: 325 }
+      });
+
+      // Gráfico 3 (TMA Médio Diário) abaixo do Gráfico 1: Colunas A..G (0..7), Linhas 25..38
+      wsDash.addImage(idTma, {
+        tl: { col: 0, row: 24.5 },
+        ext: { width: 760, height: 270 }
+      });
+
+      // 4. Tabela de Resumo por Cluster ao lado do Gráfico 3 (Colunas I..N, a partir da Linha 26)
+      const clusterTableStartRow = 26;
+      wsDash.mergeCells(`I${clusterTableStartRow}:N${clusterTableStartRow}`);
+      const cSecTitle = wsDash.getCell(`I${clusterTableStartRow}`);
+      cSecTitle.value = "RESUMO CONSOLIDADO POR CLUSTER";
+      cSecTitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+      cSecTitle.fill = headerFill;
+      cSecTitle.alignment = { horizontal: "center", vertical: "middle" };
+      wsDash.getRow(clusterTableStartRow).height = 24;
+
+      const cHeaders = ["Cluster", "Entrante", "Produzido", "Estoque Atual", "Taxa Vazão", "TMA Médio"];
+      const cHeaderRow = wsDash.getRow(clusterTableStartRow + 1);
+      cHeaderRow.height = 22;
+      cHeaders.forEach((h, idx) => {
+        const cell = cHeaderRow.getCell(9 + idx); // Coluna I = 9
+        cell.value = h;
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = subHeaderFill;
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.border = thinBorder;
+      });
+
+      clusterMetricsList.forEach((c, idx) => {
+        const r = wsDash.getRow(clusterTableStartRow + 2 + idx);
+        r.height = 20;
+        const vals = [
+          c.cluster,
+          c.entrante,
+          c.produzido,
+          c.estoque,
+          `${c.vazao}%`,
+          `${formatMinutesToHours(c.tmaMin)} (${c.tmaMin}m)`
+        ];
+        vals.forEach((v, cIdx) => {
+          const cell = r.getCell(9 + cIdx);
+          cell.value = v;
+          cell.font = {
+            name: "Calibri",
+            size: 10,
+            bold: cIdx === 0 || cIdx === 3,
+            color: { argb: cIdx === 1 ? "FF1D4ED8" : cIdx === 2 ? "FF047857" : cIdx === 3 ? "FFB45309" : "FF1E293B" }
+          };
+          if (idx % 2 === 1) cell.fill = zebraFill;
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.border = thinBorder;
+        });
+      });
+
+      const cTotRowIdx = clusterTableStartRow + 2 + clusterMetricsList.length;
+      const cTotRow = wsDash.getRow(cTotRowIdx);
+      cTotRow.height = 22;
+      const totClusterEntrante = clusterMetricsList.reduce((a, b) => a + b.entrante, 0);
+      const totClusterProduzido = clusterMetricsList.reduce((a, b) => a + b.produzido, 0);
+      const totClusterEstoque = clusterMetricsList.reduce((a, b) => a + b.estoque, 0);
+      const totClusterVazao = totClusterEntrante > 0
+        ? `${((totClusterProduzido / totClusterEntrante) * 100).toFixed(1).replace(".", ",")}%`
+        : "100,0%";
+
+      [
+        "TOTAL GERAL",
+        totClusterEntrante,
+        totClusterProduzido,
+        totClusterEstoque,
+        totClusterVazao,
+        `${formatMinutesToHours(overallTma)} (${overallTma}m)`
+      ].forEach((v, cIdx) => {
+        const cell = cTotRow.getCell(9 + cIdx);
+        cell.value = v;
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F172A" } };
+        cell.fill = totalFill;
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.border = thinBorder;
+      });
+
+      // 5. Tabela de Resumo Diário Consolidado na Aba Dashboard (Abaixo dos gráficos, Linha 40)
+      const dailyTableStartRow = Math.max(40, cTotRowIdx + 2);
+      wsDash.mergeCells(`A${dailyTableStartRow}:G${dailyTableStartRow}`);
+      const dSecTitle = wsDash.getCell(`A${dailyTableStartRow}`);
+      dSecTitle.value = "RESUMO DIÁRIO CONSOLIDADO — B2B O&M";
+      dSecTitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+      dSecTitle.fill = headerFill;
+      dSecTitle.alignment = { horizontal: "center", vertical: "middle" };
+      wsDash.getRow(dailyTableStartRow).height = 24;
+
+      const dHeaders = [
+        "Dia",
+        "Entrante (Abertura)",
+        "Produzido (Encerramento)",
+        "Saldo do Dia",
+        "Estoque Restante Acumulado",
+        "Status da Fila",
+        "TMA Médio"
+      ];
+      const dHeaderRow = wsDash.getRow(dailyTableStartRow + 1);
+      dHeaderRow.height = 22;
+      dHeaders.forEach((h, idx) => {
+        const cell = dHeaderRow.getCell(1 + idx);
+        cell.value = h;
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        cell.fill = subHeaderFill;
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.border = thinBorder;
+      });
+
+      dailyMetrics.forEach((d, idx) => {
+        const r = wsDash.getRow(dailyTableStartRow + 2 + idx);
+        r.height = 20;
+        const statusStr = d.saldoDia > 0 ? "Acúmulo" : d.saldoDia < 0 ? "Redução Fila" : "Equilíbrio";
+        const vals = [
+          `${d.label}/2026`,
+          d.entrante,
+          d.produzido,
+          d.saldoDia,
+          d.estoqueRestante,
+          statusStr,
+          `${formatMinutesToHours(d.tmaMin)} (${d.tmaMin}m)`
+        ];
+        vals.forEach((v, cIdx) => {
+          const cell = r.getCell(1 + cIdx);
+          cell.value = v;
+          let fontColor = "FF1E293B";
+          if (cIdx === 1) fontColor = "FF1D4ED8";
+          else if (cIdx === 2) fontColor = "FF047857";
+          else if (cIdx === 3) fontColor = d.saldoDia > 0 ? "FFBE123C" : d.saldoDia < 0 ? "FF047857" : "FF475569";
+          else if (cIdx === 4) fontColor = "FFB45309";
+
+          cell.font = {
+            name: "Calibri",
+            size: 10,
+            bold: cIdx === 0 || cIdx === 3 || cIdx === 4,
+            color: { argb: fontColor }
+          };
+          if (idx % 2 === 1) cell.fill = zebraFill;
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.border = thinBorder;
+        });
+      });
+
+      const dTotRow = wsDash.getRow(dailyTableStartRow + 2 + dailyMetrics.length);
+      dTotRow.height = 22;
+      [
+        "TOTAL PERÍODO",
+        totalEntrante,
+        totalProduzido,
+        totalEntrante - totalProduzido,
+        estoqueFinal,
+        "Saldo Final",
+        `${formatMinutesToHours(overallTma)} (${overallTma}m)`
+      ].forEach((v, cIdx) => {
+        const cell = dTotRow.getCell(1 + cIdx);
+        cell.value = v;
+        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F172A" } };
+        cell.fill = totalFill;
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.border = thinBorder;
+      });
+
+      // =======================================================================
+      // FUNÇÃO AUXILIAR PARA ABAS DETALHADAS ESTILIZADAS
+      // =======================================================================
+      function appendStyledSheet(sheetName, columns, rowsData) {
+        const ws = wb.addWorksheet(sheetName);
+        ws.columns = columns;
+        const hRow = ws.getRow(1);
+        hRow.height = 24;
+        columns.forEach((col, i) => {
+          const cell = hRow.getCell(i + 1);
+          cell.value = col.header;
+          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = headerFill;
+          cell.alignment = { horizontal: "center", vertical: "middle" };
+          cell.border = thinBorder;
+        });
+
+        rowsData.forEach((rowObj, rIdx) => {
+          const row = ws.addRow(rowObj);
+          row.height = 20;
+          row.eachCell((cell) => {
+            cell.font = { name: "Calibri", size: 10, color: { argb: "FF1E293B" } };
+            if (rIdx % 2 === 1) cell.fill = zebraFill;
+            cell.alignment = { horizontal: "center", vertical: "middle" };
+            cell.border = thinBorder;
+          });
+        });
+      }
+
+      // ABA 2: Resumo_Diario
+      const dailySheetRows = dailyMetrics.map(d => ({
+        dia: `${d.label}/2026`,
+        entrante: d.entrante,
+        produzido: d.produzido,
+        saldo: d.saldoDia,
+        estoque: d.estoqueRestante,
+        status: d.saldoDia > 0 ? "Acúmulo" : d.saldoDia < 0 ? "Redução Fila" : "Equilíbrio",
+        tmaMin: d.tmaMin,
+        tmaFmt: formatMinutesToHours(d.tmaMin)
       }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(clusterRows), "Resumo_Cluster");
+      dailySheetRows.push({
+        dia: "TOTAL PERÍODO",
+        entrante: totalEntrante,
+        produzido: totalProduzido,
+        saldo: totalEntrante - totalProduzido,
+        estoque: estoqueFinal,
+        status: "Saldo Final",
+        tmaMin: overallTma,
+        tmaFmt: formatMinutesToHours(overallTma)
+      });
+      appendStyledSheet("Resumo_Diario", [
+        { header: "Dia", key: "dia", width: 16 },
+        { header: "Entrante (Abertura)", key: "entrante", width: 22 },
+        { header: "Produzido (Encerramento)", key: "produzido", width: 25 },
+        { header: "Saldo do Dia", key: "saldo", width: 16 },
+        { header: "Estoque Restante Acumulado", key: "estoque", width: 28 },
+        { header: "Status da Fila", key: "status", width: 18 },
+        { header: "TMA Médio (min)", key: "tmaMin", width: 18 },
+        { header: "TMA Médio (h:m)", key: "tmaFmt", width: 18 }
+      ], dailySheetRows);
 
+      // ABA 3: Resumo_Cluster
+      appendStyledSheet("Resumo_Cluster", [
+        { header: "Cluster", key: "cluster", width: 24 },
+        { header: "Entrante", key: "entrante", width: 16 },
+        { header: "Produzido", key: "produzido", width: 16 },
+        { header: "Estoque Restante", key: "estoque", width: 20 },
+        { header: "Taxa de Vazão (%)", key: "vazao", width: 20 },
+        { header: "TMA Médio (min)", key: "tmaMin", width: 18 },
+        { header: "TMA Médio (h:m)", key: "tmaFmt", width: 18 }
+      ], clusterMetricsList.map(c => ({
+        cluster: c.cluster,
+        entrante: c.entrante,
+        produzido: c.produzido,
+        estoque: c.estoque,
+        vazao: `${c.vazao}%`,
+        tmaMin: c.tmaMin,
+        tmaFmt: formatMinutesToHours(c.tmaMin)
+      })));
+
+      // ABA 4: BDs_Em_Aberto
       const openRows = filteredRecords
         .filter(r => r.diaEncerramento === 0 || !r.dataFim)
         .map(r => ({
-          "Nº BD": r.bd,
-          "Cliente": r.cliente,
-          "Cluster": r.cluster,
-          "Data/Hora Abertura": r.dataInicio,
-          "Dia Abertura": r.diaAbertura,
-          "Gestor": r.gestor,
-          "Status": "Em Fila"
+          bd: r.bd,
+          cliente: r.cliente,
+          cluster: r.cluster,
+          dataInicio: r.dataInicio,
+          diaAbertura: r.diaAbertura,
+          gestor: r.gestor,
+          status: "Em Fila"
         }));
-      XLSX.utils.book_append_sheet(
-        wb,
-        XLSX.utils.json_to_sheet(openRows.length > 0 ? openRows : [{ "Mensagem": "Nenhum BD em aberto no filtro selecionado." }]),
-        "BDs_Em_Aberto"
-      );
+      appendStyledSheet("BDs_Em_Aberto", [
+        { header: "Nº BD", key: "bd", width: 16 },
+        { header: "Cliente", key: "cliente", width: 46 },
+        { header: "Cluster", key: "cluster", width: 22 },
+        { header: "Data/Hora Abertura", key: "dataInicio", width: 22 },
+        { header: "Dia Abertura", key: "diaAbertura", width: 16 },
+        { header: "Gestor", key: "gestor", width: 14 },
+        { header: "Status", key: "status", width: 16 }
+      ], openRows.length > 0 ? openRows : [{
+        bd: "-",
+        cliente: "Nenhum BD em aberto no filtro selecionado.",
+        cluster: "-",
+        dataInicio: "-",
+        diaAbertura: "-",
+        gestor: "-",
+        status: "-"
+      }]);
 
-      const baseRows = filteredRecords.map(r => ({
-        "BD": r.bd,
-        "Cliente": r.cliente,
-        "Data Início": r.dataInicio,
-        "Data Fim": r.dataFim || "",
-        "Cluster": r.cluster,
-        "Tempo Produção (min)": r.tempoProd !== null ? r.tempoProd : "",
-        "Gestor": r.gestor,
-        "Dia Abertura": r.diaAbertura,
-        "Dia Encerramento": r.diaEncerramento
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(baseRows), "Base_Filtrada");
+      // ABA 5: Base_Filtrada
+      appendStyledSheet("Base_Filtrada", [
+        { header: "BD", key: "bd", width: 15 },
+        { header: "Cliente", key: "cliente", width: 46 },
+        { header: "Data Início", key: "dataInicio", width: 20 },
+        { header: "Data Fim", key: "dataFim", width: 20 },
+        { header: "Cluster", key: "cluster", width: 22 },
+        { header: "Tempo Produção (min)", key: "tempoProd", width: 22 },
+        { header: "Gestor", key: "gestor", width: 14 },
+        { header: "Dia Abertura", key: "diaAbertura", width: 16 },
+        { header: "Dia Encerramento", key: "diaEncerramento", width: 18 }
+      ], filteredRecords.map(r => ({
+        bd: r.bd,
+        cliente: r.cliente,
+        dataInicio: r.dataInicio,
+        dataFim: r.dataFim || "",
+        cluster: r.cluster,
+        tempoProd: r.tempoProd !== null ? r.tempoProd : "",
+        gestor: r.gestor,
+        diaAbertura: r.diaAbertura,
+        diaEncerramento: r.diaEncerramento
+      })));
 
-      XLSX.writeFile(wb, `Relatorio_${getFilterFileSuffix()}.xlsx`);
-      showToast("Planilha Excel (.xlsx) com 4 abas exportada com sucesso!", "success");
+      // Download do arquivo .xlsx gerado pelo ExcelJS
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `Relatorio_${getFilterFileSuffix()}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Planilha Excel (.xlsx) com aba Dashboard e gráficos exportada!", "success");
     }
 
     async function captureDashboardCanvas() {
-      if (typeof html2canvas === "undefined") {
-        throw new Error("html2canvas não carregado");
-      }
       const target = document.getElementById("dashboard-capture-area");
+      if (!target || typeof html2canvas === "undefined") {
+        throw new Error("html2canvas indisponível.");
+      }
       const isDark = document.documentElement.classList.contains("dark");
-      const bgColor = isDark ? "#090d16" : "#f8fafc";
-
       return await html2canvas(target, {
         scale: 2,
         useCORS: true,
-        backgroundColor: bgColor,
-        logging: false,
-        windowWidth: document.documentElement.scrollWidth
+        backgroundColor: isDark ? "#090d16" : "#f8fafc",
+        logging: false
       });
     }
 
     async function exportPanelPDF() {
-      if (typeof window.jspdf === "undefined") {
-        showToast("Biblioteca PDF indisponível no momento.", "error");
-        return;
-      }
-      showToast("Capturando visualização do painel em alta resolução...", "info");
       const canvas = await captureDashboardCanvas();
       const imgData = canvas.toDataURL("image/png");
       const { jsPDF } = window.jspdf;
 
-      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pdf = new jsPDF({
+        orientation: "landscape",
+        unit: "mm",
+        format: "a4"
+      });
+
       const pageWidth = pdf.internal.pageSize.getWidth();
       const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 6;
+      const margin = 8;
       const usableWidth = pageWidth - margin * 2;
       const imgHeight = (canvas.height * usableWidth) / canvas.width;
 
       let heightLeft = imgHeight;
       let position = margin;
 
-      pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight, undefined, "FAST");
+      pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
       heightLeft -= (pageHeight - margin * 2);
 
       while (heightLeft > 0) {
         position = heightLeft - imgHeight + margin;
         pdf.addPage();
-        pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight, undefined, "FAST");
+        pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
         heightLeft -= (pageHeight - margin * 2);
       }
 
-      pdf.save(`Painel_Visual_${getFilterFileSuffix()}.pdf`);
-      showToast("Relatório Visual (.pdf) exportado com sucesso!", "success");
+      pdf.save(`Relatorio_Visual_${getFilterFileSuffix()}.pdf`);
+      showToast("Relatório Visual em PDF exportado com sucesso!", "success");
     }
 
     async function exportPanelPNG() {
-      showToast("Gerando imagem PNG completa do painel...", "info");
       const canvas = await captureDashboardCanvas();
-      const url = canvas.toDataURL("image/png");
       const link = document.createElement("a");
-      link.href = url;
-      link.download = `Painel_Completo_${getFilterFileSuffix()}.png`;
+      link.download = `Painel_${getFilterFileSuffix()}.png`;
+      link.href = canvas.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast("Imagem PNG do painel exportada com sucesso!", "success");
+      showToast("Imagem PNG completa do painel exportada!", "success");
     }
 
-    function exportSingleChartCanvas(canvasId, fileName) {
-      const sourceCanvas = document.getElementById(canvasId);
-      if (!sourceCanvas) return;
+    function exportChartWithBackground(chartInstance, filename) {
+      if (!chartInstance || !chartInstance.canvas) return;
+      const srcCanvas = chartInstance.canvas;
+      const tmpCanvas = document.createElement("canvas");
+      tmpCanvas.width = srcCanvas.width;
+      tmpCanvas.height = srcCanvas.height;
+      const tCtx = tmpCanvas.getContext("2d");
 
       const isDark = document.documentElement.classList.contains("dark");
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = sourceCanvas.width;
-      tempCanvas.height = sourceCanvas.height;
-      const tCtx = tempCanvas.getContext("2d");
-
       tCtx.fillStyle = isDark ? "#0f172a" : "#ffffff";
-      tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-      tCtx.drawImage(sourceCanvas, 0, 0);
+      tCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
+      tCtx.drawImage(srcCanvas, 0, 0);
 
       const link = document.createElement("a");
-      link.href = tempCanvas.toDataURL("image/png");
-      link.download = fileName;
+      link.download = filename;
+      link.href = tmpCanvas.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1791,20 +2464,18 @@
 
     function exportIndividualChartsPNG() {
       const suffix = getFilterFileSuffix();
-      const charts = [
-        { id: "dailyComboChart", name: `Grafico_Evolucao_Diaria_${suffix}.png` },
-        { id: "clusterChart", name: `Grafico_Comparativo_Cluster_${suffix}.png` },
-        { id: "tmaDailyChart", name: `Grafico_TMA_Diario_${suffix}.png` }
-      ];
-
-      charts.forEach((c, idx) => {
-        setTimeout(() => exportSingleChartCanvas(c.id, c.name), idx * 250);
-      });
-      showToast("Os 3 gráficos individuais (.png) foram exportados!", "success");
+      exportChartWithBackground(dailyChartInstance, `Grafico_Evolucao_Diaria_${suffix}.png`);
+      setTimeout(() => {
+        exportChartWithBackground(clusterChartInstance, `Grafico_Comparativo_Cluster_${suffix}.png`);
+      }, 250);
+      setTimeout(() => {
+        exportChartWithBackground(tmaChartInstance, `Grafico_TMA_Diario_${suffix}.png`);
+        showToast("Os 3 gráficos foram baixados em PNG!", "success");
+      }, 500);
     }
 
     function exportSummaryCSV() {
-      const headers = ["Dia", "Entrante", "Produzido", "Saldo_Dia", "Estoque_Restante_Acumulado", "TMA_Medio_Min"];
+      const headers = ["Dia", "Entrante", "Produzido", "Saldo_Dia", "Estoque_Restante_Acumulado", "TMA_Minutos"];
       const rows = dailyMetrics.map(d => [
         `${d.label}/2026`,
         d.entrante,
@@ -1819,14 +2490,17 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "Resumo_B2B_OM_Entrante_Produzido_Estoque.csv";
+      link.download = `Resumo_Diario_${getFilterFileSuffix()}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
-      showToast("Arquivo CSV exportado com sucesso!", "success");
+      showToast("Resumo diário exportado em CSV!", "success");
     }
 
+    // =========================================================================
+    // 9. ALTERNÂNCIA DE TEMA E INICIALIZAÇÃO DO PORTAL
+    // =========================================================================
     function toggleTheme() {
       document.documentElement.classList.toggle("dark");
       renderDailyComboChart();
@@ -1834,15 +2508,17 @@
       renderTmaDailyChart();
     }
 
-    // =========================================================================
-    // 9. INICIALIZAÇÃO IMEDIATA AO CARREGAR A PÁGINA
-    // =========================================================================
-    window.addEventListener("DOMContentLoaded", () => {
-      allRecords = buildEmbeddedRecords();
-      populateFilterOptions();
-      applyFilters();
-      fetchSheetData(false);
-    });
+    window.onload = function () {
+      try {
+        allRecords = buildEmbeddedRecords();
+        populateFilterOptions();
+        applyFilters();
+        updateLastReadTimestamp();
+        fetchSheetData(false);
+      } catch (err) {
+        console.error("Erro na inicialização do painel:", err);
+      }
+    };
   </script>
 </body>
 </html>
