@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Chart.js DataLabels Plugin v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -155,6 +157,14 @@
             </select>
           </div>
 
+          <!-- Dia Filter -->
+          <div>
+            <label for="filter-dia" class="sr-only">Dia</label>
+            <select id="filter-dia" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="ALL" selected>Período: Todos os Dias</option>
+            </select>
+          </div>
+
           <!-- Reset Filter Button -->
           <button onclick="resetFilters()" class="text-xs text-blue-600 dark:text-blue-400 hover:underline px-2 py-1.5 cursor-pointer">
             Limpar filtros
@@ -265,7 +275,7 @@
           <div>
             <h2 class="text-base font-bold text-slate-900 dark:text-white">Evolução Diária: Entrante × Produzido × Estoque Restante</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Barras representam volume diário e a linha âmbar mostra o estoque acumulado (mínimo zero).
+              Rótulos exibem o volume diário nas barras e o estoque acumulado nos badges âmbar.
             </p>
           </div>
           <div class="flex items-center gap-3 text-xs">
@@ -274,26 +284,44 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400"></span>Estoque</span>
           </div>
         </div>
-        <div class="relative w-full h-72 sm:h-80">
+        <div class="relative w-full h-80 sm:h-96">
           <canvas id="dailyComboChart"></canvas>
         </div>
       </div>
 
-      <!-- Secondary Chart: Volume e TMA por Cluster -->
+      <!-- Secondary Chart: Volume e Estoque por Cluster -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Distribuição por Cluster</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Entrante vs. Produzido por regional</p>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Comparativo por Cluster</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Entrante, Produzido e Estoque por regional</p>
           </div>
           <select id="cluster-chart-metric" onchange="updateClusterChart()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none">
-            <option value="volume">Volume (BDs)</option>
+            <option value="volume">Entrante × Produzido × Estoque</option>
             <option value="tma">TMA Médio (min)</option>
           </select>
         </div>
-        <div class="relative w-full h-72 sm:h-80">
+        <div class="relative w-full h-80 sm:h-96">
           <canvas id="clusterChart"></canvas>
         </div>
+      </div>
+    </section>
+
+    <!-- Third Chart: TMA Médio por Dia & Cluster -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Tempo Médio de Atendimento (TMA) — Evolução Diária</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Tempo médio de produção (em minutos e horas) dos BDs baixados em cada dia.
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs text-purple-600 dark:text-purple-400 font-medium">
+          <span class="w-3 h-3 rounded-sm bg-purple-500"></span>TMA Médio (min / h)
+        </span>
+      </div>
+      <div class="relative w-full h-64 sm:h-72">
+        <canvas id="tmaDailyChart"></canvas>
       </div>
     </section>
 
@@ -333,6 +361,36 @@
           <tfoot id="daily-summary-tfoot" class="bg-slate-100/80 dark:bg-slate-800/60 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-sm">
             <!-- Populated by JS -->
           </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Cluster Summary Table Section -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo Consolidado por Cluster</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Performance regional de entrantes, baixas realizadas, estoque restante e TMA médio.
+          </p>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="py-3.5 px-4">Cluster</th>
+              <th class="py-3.5 px-4 text-right">Entrante</th>
+              <th class="py-3.5 px-4 text-right">Produzido</th>
+              <th class="py-3.5 px-4 text-right">Estoque Restante</th>
+              <th class="py-3.5 px-4 text-right">Taxa de Vazão</th>
+              <th class="py-3.5 px-4 text-right">TMA Médio</th>
+            </tr>
+          </thead>
+          <tbody id="cluster-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+            <!-- Populated by JS -->
+          </tbody>
         </table>
       </div>
     </section>
@@ -441,6 +499,11 @@
   </div>
 
   <script>
+    // Registra o plugin ChartDataLabels globalmente
+    if (typeof ChartDataLabels !== "undefined") {
+      Chart.register(ChartDataLabels);
+    }
+
     // =========================================================================
     // 1. CONFIGURAÇÃO E BASE EMBUTIDA EXATA (678 BDs O&M - DEZEMBRO/2026)
     // =========================================================================
@@ -563,8 +626,10 @@
     let allRecords = [];
     let filteredRecords = [];
     let dailyMetrics = [];
+    let clusterMetricsList = [];
     let dailyComboChartInstance = null;
     let clusterChartInstance = null;
+    let tmaDailyChartInstance = null;
 
     // =========================================================================
     // 2. CONEXÃO E PARSER DO GOOGLE SHEETS (CSV / TSV)
@@ -765,11 +830,14 @@
     function populateFilterOptions() {
       const gestorSelect = document.getElementById("filter-gestor");
       const clusterSelect = document.getElementById("filter-cluster");
+      const diaSelect = document.getElementById("filter-dia");
       const currentGestor = gestorSelect.value;
       const currentCluster = clusterSelect.value;
+      const currentDia = diaSelect.value;
 
       const gestores = Array.from(new Set(allRecords.map(r => r.gestor))).sort();
       const clusters = Array.from(new Set(allRecords.map(r => r.cluster))).sort();
+      const dias = Array.from(new Set(allRecords.map(r => r.diaAbertura).filter(d => d > 0))).sort((a, b) => a - b);
 
       gestorSelect.innerHTML = `<option value="ALL">Gestor: Todos</option>`;
       gestores.forEach(g => {
@@ -789,12 +857,22 @@
         clusterSelect.appendChild(opt);
       });
       if (clusters.includes(currentCluster)) clusterSelect.value = currentCluster;
+
+      diaSelect.innerHTML = `<option value="ALL">Período: Todos os Dias</option>`;
+      dias.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = String(d);
+        opt.textContent = `Dia ${String(d).padStart(2, "0")}/12/2026`;
+        diaSelect.appendChild(opt);
+      });
+      if (dias.map(String).includes(currentDia)) diaSelect.value = currentDia;
     }
 
     function resetFilters() {
       const gestorSelect = document.getElementById("filter-gestor");
       gestorSelect.value = Array.from(gestorSelect.options).some(o => o.value === "O&M") ? "O&M" : "ALL";
       document.getElementById("filter-cluster").value = "ALL";
+      document.getElementById("filter-dia").value = "ALL";
       document.getElementById("search-open-bd").value = "";
       applyFilters();
     }
@@ -802,21 +880,37 @@
     function applyFilters() {
       const selectedGestor = document.getElementById("filter-gestor").value;
       const selectedCluster = document.getElementById("filter-cluster").value;
+      const selectedDia = document.getElementById("filter-dia").value;
 
-      filteredRecords = allRecords.filter(r => {
+      // Base filtrada por Gestor e Cluster (para cálculo contínuo de estoque acumulado)
+      const baseGestorCluster = allRecords.filter(r => {
         const matchGestor = selectedGestor === "ALL" || r.gestor === selectedGestor;
         const matchCluster = selectedCluster === "ALL" || r.cluster === selectedCluster;
         return matchGestor && matchCluster;
       });
 
+      // Calcula série diária completa (garante que o estoque acumulado do dia selecionado considere dias anteriores)
+      const fullDaily = calculateDailySeries(baseGestorCluster);
+      dailyMetrics = selectedDia === "ALL"
+        ? fullDaily
+        : fullDaily.filter(d => String(d.dia) === selectedDia);
+
+      // Registros exibidos na lista de abertos e contagem
+      filteredRecords = baseGestorCluster.filter(r => {
+        if (selectedDia === "ALL") return true;
+        return String(r.diaAbertura) === selectedDia || String(r.diaEncerramento) === selectedDia;
+      });
+
       document.getElementById("records-count-badge").textContent =
         `${filteredRecords.length} registros analisados`;
 
-      computeDailyMetrics();
+      computeClusterMetrics(selectedGestor, selectedDia);
       renderKPIs();
       renderDailyTable();
+      renderClusterTable();
       renderDailyComboChart();
       updateClusterChart();
+      renderTmaDailyChart();
       renderOpenBDsTable();
     }
 
@@ -824,32 +918,29 @@
      * Calcula entrante por dia, produzido por dia e estoque restante acumulado.
      * Regra: Estoque(d) = Math.max(0, Estoque(d-1) + Entrante(d) - Produzido(d))
      */
-    function computeDailyMetrics() {
+    function calculateDailySeries(records) {
       const daysSet = new Set();
-      filteredRecords.forEach(r => {
+      records.forEach(r => {
         if (r.diaAbertura > 0) daysSet.add(r.diaAbertura);
         if (r.diaEncerramento > 0) daysSet.add(r.diaEncerramento);
       });
 
-      // Garante dias 1 a 7 caso não haja movimento em algum dia
       const sortedDays = daysSet.size > 0
         ? Array.from(daysSet).sort((a, b) => a - b)
         : [1, 2, 3, 4, 5, 6, 7];
 
       let runningStock = 0;
-      dailyMetrics = sortedDays.map(day => {
-        const entrante = filteredRecords.filter(r => r.diaAbertura === day).length;
-        const closedOnDay = filteredRecords.filter(r => r.diaEncerramento === day);
+      return sortedDays.map(day => {
+        const entrante = records.filter(r => r.diaAbertura === day).length;
+        const closedOnDay = records.filter(r => r.diaEncerramento === day);
         const produzido = closedOnDay.length;
 
-        // TMA dos BDs encerrados no dia
         const validTmas = closedOnDay.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
         const tmaMin = validTmas.length > 0
           ? Math.round(validTmas.reduce((acc, v) => acc + v, 0) / validTmas.length)
           : 0;
 
         const saldoDia = entrante - produzido;
-        // Regra de negócio: estoque nunca pode ser negativo, pois consome o acumulativo anterior
         runningStock = Math.max(0, runningStock + saldoDia);
 
         return {
@@ -864,8 +955,45 @@
       });
     }
 
+    function computeClusterMetrics(selectedGestor, selectedDia) {
+      const baseRecords = allRecords.filter(r => {
+        const matchGestor = selectedGestor === "ALL" || r.gestor === selectedGestor;
+        const matchDia = selectedDia === "ALL" || String(r.diaAbertura) === selectedDia || String(r.diaEncerramento) === selectedDia;
+        return matchGestor && matchDia;
+      });
+
+      const clusterMap = {};
+      baseRecords.forEach(r => {
+        if (!clusterMap[r.cluster]) {
+          clusterMap[r.cluster] = { cluster: r.cluster, entrante: 0, produzido: 0, estoque: 0, tmaSum: 0, tmaCount: 0 };
+        }
+        if (selectedDia === "ALL" || String(r.diaAbertura) === selectedDia) {
+          clusterMap[r.cluster].entrante += 1;
+        }
+        if (r.diaEncerramento > 0 && (selectedDia === "ALL" || String(r.diaEncerramento) === selectedDia)) {
+          clusterMap[r.cluster].produzido += 1;
+          if (r.tempoProd !== null && !isNaN(r.tempoProd)) {
+            clusterMap[r.cluster].tmaSum += r.tempoProd;
+            clusterMap[r.cluster].tmaCount += 1;
+          }
+        }
+        if (r.diaEncerramento === 0 || !r.dataFim) {
+          clusterMap[r.cluster].estoque += 1;
+        }
+      });
+
+      clusterMetricsList = Object.values(clusterMap)
+        .map(item => ({
+          ...item,
+          estoque: Math.max(0, item.estoque),
+          tmaMin: item.tmaCount > 0 ? Math.round(item.tmaSum / item.tmaCount) : 0,
+          vazao: item.entrante > 0 ? ((item.produzido / item.entrante) * 100).toFixed(1).replace(".", ",") : "0,0"
+        }))
+        .sort((a, b) => b.entrante - a.entrante);
+    }
+
     // =========================================================================
-    // 4. RENDERIZAÇÃO DE KPIs, TABELAS E GRÁFICOS
+    // 4. RENDERIZAÇÃO DE KPIs, TABELAS E GRÁFICOS (COM DATALABELS)
     // =========================================================================
     function formatMinutesToHours(mins) {
       if (!mins || mins <= 0) return "0h 00m";
@@ -885,7 +1013,6 @@
       const mediaProduzido = (totalProduzido / numDays).toFixed(1).replace(".", ",");
       const taxaVazao = totalEntrante > 0 ? ((totalProduzido / totalEntrante) * 100).toFixed(1).replace(".", ",") : "0,0";
 
-      // TMA Global dos encerrados
       const closedRecords = filteredRecords.filter(r => r.diaEncerramento > 0 && r.tempoProd !== null);
       const avgTma = closedRecords.length > 0
         ? Math.round(closedRecords.reduce((acc, r) => acc + r.tempoProd, 0) / closedRecords.length)
@@ -977,6 +1104,30 @@
       `;
     }
 
+    function renderClusterTable() {
+      const tbody = document.getElementById("cluster-summary-tbody");
+      if (!tbody) return;
+      tbody.innerHTML = "";
+
+      clusterMetricsList.forEach(item => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50 dark:hover:bg-slate-850/60 transition";
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-semibold text-slate-900 dark:text-white">${item.cluster}</td>
+          <td class="py-3 px-4 text-right font-medium text-blue-600 dark:text-blue-400">${item.entrante}</td>
+          <td class="py-3 px-4 text-right font-medium text-emerald-600 dark:text-emerald-400">${item.produzido}</td>
+          <td class="py-3 px-4 text-right">
+            <span class="inline-block min-w-[2.25rem] text-center px-2 py-0.5 rounded-lg font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              ${item.estoque}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-right font-semibold text-indigo-600 dark:text-indigo-400">${item.vazao}%</td>
+          <td class="py-3 px-4 text-right text-slate-600 dark:text-slate-300 text-xs font-mono">${formatMinutesToHours(item.tmaMin)} (${item.tmaMin}m)</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
     function renderDailyComboChart() {
       const ctx = document.getElementById("dailyComboChart").getContext("2d");
       const isDark = document.documentElement.classList.contains("dark");
@@ -987,6 +1138,10 @@
       const entranteData = dailyMetrics.map(d => d.entrante);
       const produzidoData = dailyMetrics.map(d => d.produzido);
       const estoqueData = dailyMetrics.map(d => d.estoqueRestante);
+
+      // Margem superior dinâmica para evitar corte de rótulos de dados
+      const maxVal = Math.max(...entranteData, ...produzidoData, ...estoqueData, 10);
+      const suggestedMax = Math.ceil(maxVal * 1.18);
 
       if (dailyComboChartInstance) {
         dailyComboChartInstance.destroy();
@@ -1002,7 +1157,7 @@
               label: "Estoque Restante",
               data: estoqueData,
               borderColor: "#f59e0b",
-              backgroundColor: "rgba(245, 158, 11, 0.15)",
+              backgroundColor: "rgba(245, 158, 11, 0.12)",
               borderWidth: 3,
               pointBackgroundColor: "#f59e0b",
               pointBorderColor: isDark ? "#0f172a" : "#ffffff",
@@ -1010,33 +1165,86 @@
               pointRadius: 5,
               tension: 0.3,
               fill: true,
-              order: 1
+              order: 1,
+              datalabels: {
+                display: true,
+                align: "top",
+                anchor: "end",
+                offset: 6,
+                backgroundColor: "#f59e0b",
+                borderColor: isDark ? "#0f172a" : "#ffffff",
+                borderWidth: 1.5,
+                borderRadius: 6,
+                color: "#090d16",
+                font: {
+                  weight: "800",
+                  size: 11,
+                  family: "Inter"
+                },
+                padding: { top: 2, bottom: 2, left: 6, right: 6 },
+                formatter: value => `${value}`
+              }
             },
             {
               type: "bar",
               label: "Entrante (Abertura)",
               data: entranteData,
-              backgroundColor: "rgba(59, 130, 246, 0.85)",
+              backgroundColor: "rgba(59, 130, 246, 0.88)",
               borderRadius: 6,
-              barPercentage: 0.7,
-              categoryPercentage: 0.7,
-              order: 2
+              barPercentage: 0.78,
+              categoryPercentage: 0.72,
+              order: 2,
+              datalabels: {
+                display: true,
+                anchor: "end",
+                align: ctx => (ctx.dataset.data[ctx.dataIndex] >= 32 ? "start" : "end"),
+                offset: ctx => (ctx.dataset.data[ctx.dataIndex] >= 32 ? 4 : 2),
+                color: ctx => {
+                  if (ctx.dataset.data[ctx.dataIndex] >= 32) return "#ffffff";
+                  return isDark ? "#93c5fd" : "#1d4ed8";
+                },
+                font: {
+                  weight: "700",
+                  size: 11,
+                  family: "Inter"
+                },
+                formatter: value => (value > 0 ? value : "")
+              }
             },
             {
               type: "bar",
               label: "Produzido (Encerramento)",
               data: produzidoData,
-              backgroundColor: "rgba(16, 185, 129, 0.85)",
+              backgroundColor: "rgba(16, 185, 129, 0.88)",
               borderRadius: 6,
-              barPercentage: 0.7,
-              categoryPercentage: 0.7,
-              order: 3
+              barPercentage: 0.78,
+              categoryPercentage: 0.72,
+              order: 3,
+              datalabels: {
+                display: true,
+                anchor: "end",
+                align: ctx => (ctx.dataset.data[ctx.dataIndex] >= 32 ? "start" : "end"),
+                offset: ctx => (ctx.dataset.data[ctx.dataIndex] >= 32 ? 4 : 2),
+                color: ctx => {
+                  if (ctx.dataset.data[ctx.dataIndex] >= 32) return "#ffffff";
+                  return isDark ? "#6ee7b7" : "#047857";
+                },
+                font: {
+                  weight: "700",
+                  size: 11,
+                  family: "Inter"
+                },
+                formatter: value => (value > 0 ? value : "")
+              }
             }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          layout: {
+            padding: { top: 22, right: 12, left: 4, bottom: 0 }
+          },
           interaction: {
             mode: "index",
             intersect: false
@@ -1060,6 +1268,7 @@
             },
             y: {
               beginAtZero: true,
+              suggestedMax: suggestedMax,
               grid: { color: gridColor },
               ticks: { color: tickColor }
             }
@@ -1075,32 +1284,14 @@
       const gridColor = isDark ? "rgba(148, 163, 184, 0.12)" : "rgba(15, 23, 42, 0.08)";
       const tickColor = isDark ? "#94a3b8" : "#475569";
 
-      // Agrupa por cluster respeitando o filtro de Gestor
-      const selectedGestor = document.getElementById("filter-gestor").value;
-      const baseRecords = allRecords.filter(r => selectedGestor === "ALL" || r.gestor === selectedGestor);
-
-      const clusterMap = {};
-      baseRecords.forEach(r => {
-        if (!clusterMap[r.cluster]) {
-          clusterMap[r.cluster] = { entrante: 0, produzido: 0, tmaSum: 0, tmaCount: 0 };
-        }
-        clusterMap[r.cluster].entrante += 1;
-        if (r.diaEncerramento > 0) {
-          clusterMap[r.cluster].produzido += 1;
-          if (r.tempoProd !== null && !isNaN(r.tempoProd)) {
-            clusterMap[r.cluster].tmaSum += r.tempoProd;
-            clusterMap[r.cluster].tmaCount += 1;
-          }
-        }
-      });
-
-      const sortedClusters = Object.keys(clusterMap).sort((a, b) => clusterMap[b].entrante - clusterMap[a].entrante);
+      const sortedClusters = clusterMetricsList.map(c => c.cluster);
 
       if (clusterChartInstance) {
         clusterChartInstance.destroy();
       }
 
       if (metric === "volume") {
+        const maxClusterVal = Math.max(...clusterMetricsList.map(c => c.entrante), 10);
         clusterChartInstance = new Chart(ctx, {
           type: "bar",
           data: {
@@ -1108,15 +1299,48 @@
             datasets: [
               {
                 label: "Entrante",
-                data: sortedClusters.map(c => clusterMap[c].entrante),
-                backgroundColor: "rgba(59, 130, 246, 0.85)",
-                borderRadius: 5
+                data: clusterMetricsList.map(c => c.entrante),
+                backgroundColor: "rgba(59, 130, 246, 0.88)",
+                borderRadius: 4,
+                datalabels: {
+                  display: true,
+                  anchor: "end",
+                  align: "end",
+                  offset: 3,
+                  color: isDark ? "#93c5fd" : "#1d4ed8",
+                  font: { weight: "700", size: 10, family: "Inter" },
+                  formatter: v => (v > 0 ? v : "")
+                }
               },
               {
                 label: "Produzido",
-                data: sortedClusters.map(c => clusterMap[c].produzido),
-                backgroundColor: "rgba(16, 185, 129, 0.85)",
-                borderRadius: 5
+                data: clusterMetricsList.map(c => c.produzido),
+                backgroundColor: "rgba(16, 185, 129, 0.88)",
+                borderRadius: 4,
+                datalabels: {
+                  display: true,
+                  anchor: "end",
+                  align: "end",
+                  offset: 3,
+                  color: isDark ? "#6ee7b7" : "#047857",
+                  font: { weight: "700", size: 10, family: "Inter" },
+                  formatter: v => (v > 0 ? v : "")
+                }
+              },
+              {
+                label: "Estoque",
+                data: clusterMetricsList.map(c => c.estoque),
+                backgroundColor: "rgba(245, 158, 11, 0.9)",
+                borderRadius: 4,
+                datalabels: {
+                  display: true,
+                  anchor: "end",
+                  align: "end",
+                  offset: 3,
+                  color: isDark ? "#fcd34d" : "#b45309",
+                  font: { weight: "700", size: 10, family: "Inter" },
+                  formatter: v => (v > 0 ? `${v} fila` : "0")
+                }
               }
             ]
           },
@@ -1124,6 +1348,9 @@
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
+            layout: {
+              padding: { right: 34 }
+            },
             plugins: {
               legend: {
                 position: "bottom",
@@ -1131,12 +1358,21 @@
               }
             },
             scales: {
-              x: { grid: { color: gridColor }, ticks: { color: tickColor } },
-              y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11, weight: "600" } } }
+              x: {
+                beginAtZero: true,
+                suggestedMax: Math.ceil(maxClusterVal * 1.18),
+                grid: { color: gridColor },
+                ticks: { color: tickColor }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { size: 11, weight: "600" } }
+              }
             }
           }
         });
       } else {
+        const maxTmaVal = Math.max(...clusterMetricsList.map(c => c.tmaMin), 60);
         clusterChartInstance = new Chart(ctx, {
           type: "bar",
           data: {
@@ -1144,12 +1380,18 @@
             datasets: [
               {
                 label: "TMA Médio (min)",
-                data: sortedClusters.map(c => {
-                  const item = clusterMap[c];
-                  return item.tmaCount > 0 ? Math.round(item.tmaSum / item.tmaCount) : 0;
-                }),
-                backgroundColor: "rgba(168, 85, 247, 0.85)",
-                borderRadius: 5
+                data: clusterMetricsList.map(c => c.tmaMin),
+                backgroundColor: "rgba(168, 85, 247, 0.88)",
+                borderRadius: 5,
+                datalabels: {
+                  display: true,
+                  anchor: "end",
+                  align: "end",
+                  offset: 4,
+                  color: isDark ? "#d8b4fe" : "#6b21a8",
+                  font: { weight: "700", size: 11, family: "Inter" },
+                  formatter: v => `${v}m (${formatMinutesToHours(v)})`
+                }
               }
             ]
           },
@@ -1157,6 +1399,9 @@
             indexAxis: "y",
             responsive: true,
             maintainAspectRatio: false,
+            layout: {
+              padding: { right: 78 }
+            },
             plugins: {
               legend: {
                 position: "bottom",
@@ -1164,12 +1409,97 @@
               }
             },
             scales: {
-              x: { grid: { color: gridColor }, ticks: { color: tickColor } },
-              y: { grid: { display: false }, ticks: { color: tickColor, font: { size: 11, weight: "600" } } }
+              x: {
+                beginAtZero: true,
+                suggestedMax: Math.ceil(maxTmaVal * 1.25),
+                grid: { color: gridColor },
+                ticks: { color: tickColor }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: tickColor, font: { size: 11, weight: "600" } }
+              }
             }
           }
         });
       }
+    }
+
+    function renderTmaDailyChart() {
+      const canvas = document.getElementById("tmaDailyChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const isDark = document.documentElement.classList.contains("dark");
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.12)" : "rgba(15, 23, 42, 0.08)";
+      const tickColor = isDark ? "#94a3b8" : "#475569";
+
+      const labels = dailyMetrics.map(d => d.label);
+      const tmaData = dailyMetrics.map(d => d.tmaMin);
+      const maxTma = Math.max(...tmaData, 60);
+
+      if (tmaDailyChartInstance) {
+        tmaDailyChartInstance.destroy();
+      }
+
+      tmaDailyChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "TMA Médio (min)",
+              data: tmaData,
+              backgroundColor: "rgba(168, 85, 247, 0.85)",
+              borderColor: "#a855f7",
+              borderWidth: 1,
+              borderRadius: 6,
+              barPercentage: 0.5,
+              datalabels: {
+                display: true,
+                anchor: "end",
+                align: "top",
+                offset: 4,
+                color: isDark ? "#e9d5ff" : "#581c87",
+                backgroundColor: isDark ? "rgba(88, 28, 135, 0.45)" : "rgba(243, 232, 255, 0.95)",
+                borderColor: isDark ? "rgba(192, 132, 252, 0.4)" : "rgba(168, 85, 247, 0.3)",
+                borderWidth: 1,
+                borderRadius: 6,
+                padding: { top: 2, bottom: 2, left: 6, right: 6 },
+                font: { weight: "700", size: 11, family: "Inter" },
+                formatter: v => `${v}m (${formatMinutesToHours(v)})`
+              }
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: {
+            padding: { top: 24, right: 12, left: 8 }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: isDark ? "#1e293b" : "#0f172a",
+              callbacks: {
+                label: ctx => `TMA Médio: ${ctx.parsed.y} min (${formatMinutesToHours(ctx.parsed.y)})`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { color: tickColor, font: { weight: "600" } }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: Math.ceil(maxTma * 1.22),
+              grid: { color: gridColor },
+              ticks: { color: tickColor }
+            }
+          }
+        }
+      });
     }
 
     function renderOpenBDsTable() {
@@ -1255,6 +1585,7 @@
       document.documentElement.classList.toggle("dark");
       renderDailyComboChart();
       updateClusterChart();
+      renderTmaDailyChart();
     }
 
     function openDataModal() {
