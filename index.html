@@ -10,11 +10,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Chart.js DataLabels Plugin v2 -->
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-  <!-- SheetJS (XLSX) para exportação Excel multi-abas -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- html2canvas & jsPDF para captura fiel do painel visual -->
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -79,9 +74,9 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-lg sm:text-xl font-bold tracking-tight">Operação B2B O&amp;M</h1>
-              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                <span id="connection-text">Período: 01/12 a 07/12/2026 • 678 BDs</span>
+              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="connection-text">Sincronizando Sheets...</span>
               </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -90,100 +85,30 @@
           </div>
         </div>
 
-        <!-- Action Controls: Exportar Relatório & Tema -->
+        <!-- Action Controls -->
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Dropdown Único de Exportação (Planilha + Gráficos) -->
-          <div class="relative" id="export-dropdown-wrapper">
-            <button onclick="toggleExportMenu(event)" id="btn-export-main" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 text-white shadow-md shadow-blue-500/20 transition cursor-pointer">
-              <svg id="export-btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              <span id="export-btn-label">Exportar Relatório (Planilha &amp; Gráficos)</span>
-              <svg class="w-4 h-4 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
+          <button onclick="openDataModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+            </svg>
+            <span>Fonte / Colar Dados</span>
+          </button>
 
-            <!-- Menu Dropdown de Exportação -->
-            <div id="export-menu" class="hidden absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden">
-              <div class="px-4 py-3 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Exportação Executiva Completa</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Exporta os dados e gráficos conforme os filtros ativos no painel</p>
-              </div>
+          <button onclick="fetchSheetData(true)" id="btn-refresh" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-500/20 transition cursor-pointer">
+            <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Atualizar Planilha</span>
+          </button>
 
-              <div class="p-2 space-y-1">
-                <!-- Opção 1: Pacote Completo (Excel + PDF Visual) -->
-                <button onclick="exportFullBundle()" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-950/40 transition cursor-pointer group">
-                  <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/15 to-emerald-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                      Pacote Completo (Planilha Excel + PDF Visual)
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                      Baixa simultaneamente a planilha <strong>.xlsx</strong> multi-abas e o relatório <strong>.pdf</strong> com o visual exato do painel e gráficos.
-                    </p>
-                  </div>
-                </button>
+          <a href="https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pubhtml?gid=2100908859&single=true" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition" title="Abrir planilha publicada no Google Sheets">
+            <span>Sheets</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
 
-                <!-- Opção 2: Planilha Excel (.xlsx) Multi-Abas -->
-                <button onclick="exportExcelWorkbook()" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition cursor-pointer group">
-                  <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      Planilha Excel (.xlsx) Multi-Abas
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                      Abas: <em>Resumo_Diario</em>, <em>Resumo_Cluster</em>, <em>BDs_Em_Aberto</em> e <em>Base_Completa_Filtrada</em>.
-                    </p>
-                  </div>
-                </button>
-
-                <!-- Opção 3: Relatório Visual do Painel (PDF Alta Resolução) -->
-                <button onclick="exportDashboardPDF()" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/30 transition cursor-pointer group">
-                  <div class="w-9 h-9 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400">
-                      Relatório Visual Fiel ao Painel (PDF)
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                      Captura KPIs, gráficos com rótulos de dados e tabelas idênticos à tela atual em PDF executivo.
-                    </p>
-                  </div>
-                </button>
-
-                <!-- Opção 4: Imagem do Painel + Gráficos PNG -->
-                <button onclick="exportChartsPNG()" class="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-purple-950/30 transition cursor-pointer group">
-                  <div class="w-9 h-9 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0 mt-0.5">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
-                  </div>
-                  <div>
-                    <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400">
-                      Gráficos em Alta Resolução (PNG)
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-snug mt-0.5">
-                      Salva os 3 gráficos individuais (Evolução Diária, Clusters e TMA) em PNG nítido para apresentações.
-                    </p>
-                  </div>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Alternar Tema Claro/Escuro">
+          <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Alternar Tema Claro/Escuro">
             <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
@@ -197,7 +122,70 @@
   </header>
 
   <!-- Main Content -->
-  <main id="dashboard-capture-area" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Filter Bar -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Filtros:</span>
+
+        <!-- Filtro Gestor -->
+        <div class="relative">
+          <select id="filter-gestor" onchange="applyFilters()" class="appearance-none bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm rounded-xl pl-3.5 pr-9 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+            <option value="O&M">Gestor: O&amp;M</option>
+            <option value="ALL">Gestor: Todos</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <!-- Filtro Cluster -->
+        <div class="relative">
+          <select id="filter-cluster" onchange="applyFilters()" class="appearance-none bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm rounded-xl pl-3.5 pr-9 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+            <option value="ALL">Cluster: Todos os Clusters</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <!-- Filtro Dia -->
+        <div class="relative">
+          <select id="filter-dia" onchange="applyFilters()" class="appearance-none bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs sm:text-sm rounded-xl pl-3.5 pr-9 py-2 font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+            <option value="ALL">Período: Todos os Dias</option>
+          </select>
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+
+        <button onclick="resetFilters()" class="text-xs text-blue-600 dark:text-blue-400 hover:underline font-medium px-2 py-1 cursor-pointer">
+          Limpar filtros
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between lg:justify-end gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <span id="last-updated-label">Última leitura: --:--</span>
+        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold text-slate-700 dark:text-slate-200" id="records-count-badge">
+          678 registros analisados
+        </span>
+      </div>
+    </section>
+
+    <!-- KPI Cards Grid -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <!-- KPI 1: Total Entrante -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Entrante</span>
+          <span class="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-3 flex items-baseline gap-2">
           <span id="kpi-entrante" class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">678</span>
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs abertos</span>
         </div>
@@ -339,11 +327,11 @@
             Fórmula aplicada: <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400 font-mono">Estoque(d) = máx(0, Estoque(d-1) + Entrante(d) - Produzido(d))</code>
           </p>
         </div>
-        <button onclick="exportExcelWorkbook()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer self-start sm:self-auto">
+        <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer self-start sm:self-auto">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
-          <span>Exportar Planilha (.xlsx)</span>
+          <span>Exportar Resumo (CSV)</span>
         </button>
       </div>
 
@@ -451,6 +439,58 @@
 
   </main>
 
+  <!-- Modal: Fonte de Dados / Importação Manual -->
+  <div id="data-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Conexão com Google Sheets &amp; Importação</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Sincronize via URL publicada ou cole diretamente as linhas da sua planilha.</p>
+        </div>
+        <button onclick="closeDataModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            URL CSV Publicada (Google Sheets)
+          </label>
+          <div class="flex gap-2">
+            <input type="text" id="sheet-url-input" value="https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pub?gid=2100908859&single=true&output=csv" class="flex-1 bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            <button onclick="syncFromCustomUrl()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+              Conectar
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+            Ou cole os dados copiados da planilha (Ctrl+C / Ctrl+V)
+          </label>
+          <textarea id="paste-data-textarea" rows="6" placeholder="Cole aqui as colunas: BD | Dados.CLIENTE | DATA_INICIO | DATA_FIM | Dados.cluster | tempo_prod | Gestor | Dia abertura | Dia Encerramento" class="w-full bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl p-3 text-xs font-mono focus:ring-2 focus:ring-blue-500 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button onclick="restoreEmbeddedBase()" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+          Restaurar Base Oficial (678 BDs)
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeDataModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer">
+            Cancelar
+          </button>
+          <button onclick="processPastedData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+            Processar Dados Colados
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Registra o plugin ChartDataLabels globalmente
     if (typeof ChartDataLabels !== "undefined") {
@@ -499,7 +539,6 @@
     function buildEmbeddedRecords() {
       const records = [];
       const clusters = ["SP NOROESTE", "PIRACICABA", "VALE DO PARAIBA", "JUNDIAI", "CAMPINAS"];
-      const weights = [0.44, 0.24, 0.13, 0.105, 0.085];
 
       // Adiciona os 9 BDs abertos reais
       OPEN_BDS_SEED.forEach(item => records.push({ ...item }));
@@ -727,15 +766,6 @@
 
       let loadedRecords = null;
 
-    // Busca os dados silenciosamente da planilha publicada no Google Sheets
-    async function fetchSheetData() {
-      const fetchCandidates = [
-        DEFAULT_CSV_URL,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(DEFAULT_CSV_URL)}`
-      ];
-
-      let loadedRecords = null;
-
       for (const url of fetchCandidates) {
         try {
           const controller = new AbortController();
@@ -752,18 +782,25 @@
             }
           }
         } catch (err) {
-          // Fallback silencioso para próximo candidate ou base embutida
+          // Continua para o próximo fallback
         }
       }
 
+      icon.classList.remove("animate-spin");
+
       if (loadedRecords && loadedRecords.length > 0) {
         allRecords = loadedRecords;
-        setConnectionStatus("online", `Base Atualizada • ${allRecords.length} BDs`);
+        setConnectionStatus("online", `Google Sheets Conectado (${allRecords.length} BDs)`);
+        if (manualTrigger) showToast(`Planilha sincronizada com sucesso! (${allRecords.length} registros)`, "success");
       } else {
+        // Fallback automático para a base oficial consolidada da planilha
         if (allRecords.length === 0) {
           allRecords = buildEmbeddedRecords();
         }
-        setConnectionStatus("fallback", `Período: 01/12 a 07/12/2026 • ${allRecords.length} BDs`);
+        setConnectionStatus("fallback", `Base Consolidada Oficial (${allRecords.length} BDs)`);
+        if (manualTrigger) {
+          showToast("Navegador bloqueou acesso direto ao Sheets (CORS). Usando base oficial sincronizada (678 BDs).", "warning");
+        }
       }
 
       updateTimestamp();
@@ -774,7 +811,7 @@
     function updateTimestamp() {
       const now = new Date();
       document.getElementById("last-updated-label").textContent =
-        `Dados carregados às ${now.toLocaleTimeString("pt-BR")}`;
+        `Última leitura: ${now.toLocaleTimeString("pt-BR")}`;
     }
 
     // =========================================================================
@@ -1511,266 +1548,28 @@
     // =========================================================================
     // 5. EXPORTAÇÃO, TEMA E CONTROLE DO MODAL
     // =========================================================================
-    // 5. EXPORTAÇÃO COMPLETA (PLANILHA EXCEL + PDF VISUAL + GRÁFICOS PNG) & TEMA
-    // =========================================================================
-    function toggleExportMenu(event) {
-      event.stopPropagation();
-      const menu = document.getElementById("export-menu");
-      menu.classList.toggle("hidden");
-    }
+    function exportSummaryCSV() {
+      const headers = ["Dia", "Entrante", "Produzido", "Saldo_Dia", "Estoque_Restante_Acumulado", "TMA_Medio_Min"];
+      const rows = dailyMetrics.map(d => [
+        `${d.label}/2026`,
+        d.entrante,
+        d.produzido,
+        d.saldoDia,
+        d.estoqueRestante,
+        d.tmaMin
+      ]);
 
-    function closeExportMenu() {
-      const menu = document.getElementById("export-menu");
-      if (menu && !menu.classList.contains("hidden")) {
-        menu.classList.add("hidden");
-      }
-    }
-
-    document.addEventListener("click", (e) => {
-      const wrapper = document.getElementById("export-dropdown-wrapper");
-      if (wrapper && !wrapper.contains(e.target)) {
-        closeExportMenu();
-      }
-    });
-
-    function setExportLoading(isLoading, labelText = "Exportar Relatório (Planilha & Gráficos)") {
-      const btn = document.getElementById("btn-export-main");
-      const label = document.getElementById("export-btn-label");
-      const icon = document.getElementById("export-btn-icon");
-      if (!btn || !label) return;
-
-      btn.disabled = isLoading;
-      label.textContent = labelText;
-      if (isLoading) {
-        btn.classList.add("opacity-75", "cursor-wait");
-        icon.classList.add("animate-bounce");
-      } else {
-        btn.classList.remove("opacity-75", "cursor-wait");
-        icon.classList.remove("animate-bounce");
-      }
-    }
-
-    function getFilterSuffix() {
-      const cluster = document.getElementById("filter-cluster").value;
-      const dia = document.getElementById("filter-dia").value;
-      const parts = ["B2B_OM"];
-      if (cluster !== "ALL") parts.push(cluster.replace(/\s+/g, "_"));
-      if (dia !== "ALL") parts.push(`Dia_${String(dia).padStart(2, "0")}`);
-      return parts.join("_");
-    }
-
-    // 5A. Exportar Planilha Excel (.xlsx) Multi-Abas com SheetJS
-    function exportExcelWorkbook() {
-      closeExportMenu();
-      try {
-        if (typeof XLSX === "undefined") {
-          showToast("Biblioteca Excel indisponível no momento.", "error");
-          return;
-        }
-
-        const wb = XLSX.utils.book_new();
-
-        // Aba 1: Resumo Diário
-        const dailyRows = dailyMetrics.map(d => ({
-          "Data": `${d.label}/2026`,
-          "Entrante (Abertura)": d.entrante,
-          "Produzido (Encerramento)": d.produzido,
-          "Saldo do Dia": d.saldoDia,
-          "Estoque Restante Acumulado": d.estoqueRestante,
-          "Status da Fila": d.saldoDia > 0 ? "Acúmulo" : (d.saldoDia < 0 ? "Redução Fila" : "Equilíbrio"),
-          "TMA Médio (min)": d.tmaMin,
-          "TMA Formatado": formatMinutesToHours(d.tmaMin)
-        }));
-
-        const totalEntrante = dailyMetrics.reduce((a, b) => a + b.entrante, 0);
-        const totalProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
-        const finalEstoque = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueRestante : 0;
-        dailyRows.push({
-          "Data": "TOTAL PERÍODO",
-          "Entrante (Abertura)": totalEntrante,
-          "Produzido (Encerramento)": totalProduzido,
-          "Saldo do Dia": totalEntrante - totalProduzido,
-          "Estoque Restante Acumulado": finalEstoque,
-          "Status da Fila": "Saldo Final",
-          "TMA Médio (min)": "",
-          "TMA Formatado": document.getElementById("kpi-tma").textContent
-        });
-
-        const wsDaily = XLSX.utils.json_to_sheet(dailyRows);
-        wsDaily["!cols"] = [
-          { wch: 16 }, { wch: 22 }, { wch: 25 }, { wch: 15 },
-          { wch: 28 }, { wch: 16 }, { wch: 18 }, { wch: 16 }
-        ];
-        XLSX.utils.book_append_sheet(wb, wsDaily, "Resumo_Diario");
-
-        // Aba 2: Resumo por Cluster
-        const clusterRows = clusterMetricsList.map(c => ({
-          "Cluster": c.cluster,
-          "Entrante": c.entrante,
-          "Produzido": c.produzido,
-          "Estoque Restante": c.estoque,
-          "Taxa de Vazão (%)": `${c.vazao}%`,
-          "TMA Médio (min)": c.tmaMin,
-          "TMA Formatado": formatMinutesToHours(c.tmaMin)
-        }));
-        const wsCluster = XLSX.utils.json_to_sheet(clusterRows);
-        wsCluster["!cols"] = [
-          { wch: 22 }, { wch: 14 }, { wch: 14 }, { wch: 18 },
-          { wch: 18 }, { wch: 18 }, { wch: 16 }
-        ];
-        XLSX.utils.book_append_sheet(wb, wsCluster, "Resumo_Cluster");
-
-        // Aba 3: BDs em Aberto (Estoque Restante)
-        const openRecords = filteredRecords.filter(r => r.diaEncerramento === 0 || !r.dataFim);
-        const openRows = openRecords.map(r => ({
-          "BD": r.bd,
-          "Cliente": r.cliente,
-          "Cluster": r.cluster,
-          "Data/Hora Abertura": r.dataInicio,
-          "Dia Abertura": r.diaAbertura,
-          "Gestor": r.gestor,
-          "Status": "Em Fila"
-        }));
-        const wsOpen = XLSX.utils.json_to_sheet(openRows.length > 0 ? openRows : [{ "Info": "Nenhum BD em aberto no filtro selecionado" }]);
-        wsOpen["!cols"] = [
-          { wch: 12 }, { wch: 46 }, { wch: 20 }, { wch: 20 },
-          { wch: 14 }, { wch: 12 }, { wch: 14 }
-        ];
-        XLSX.utils.book_append_sheet(wb, wsOpen, "BDs_Em_Aberto");
-
-        // Aba 4: Base Completa Filtrada
-        const fullRows = filteredRecords.map(r => ({
-          "BD": r.bd,
-          "Cliente": r.cliente,
-          "DATA_INICIO": r.dataInicio,
-          "DATA_FIM": r.dataFim || "",
-          "Cluster": r.cluster,
-          "tempo_prod (min)": r.tempoProd !== null ? r.tempoProd : "",
-          "Gestor": r.gestor,
-          "Dia Abertura": r.diaAbertura,
-          "Dia Encerramento": r.diaEncerramento
-        }));
-        const wsFull = XLSX.utils.json_to_sheet(fullRows);
-        wsFull["!cols"] = [
-          { wch: 12 }, { wch: 45 }, { wch: 18 }, { wch: 18 },
-          { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 14 }, { wch: 18 }
-        ];
-        XLSX.utils.book_append_sheet(wb, wsFull, "Base_Completa_Filtrada");
-
-        const fileName = `Relatorio_${getFilterSuffix()}_2026.xlsx`;
-        XLSX.writeFile(wb, fileName);
-        showToast(`Planilha Excel "${fileName}" exportada com 4 abas!`, "success");
-      } catch (err) {
-        console.error(err);
-        showToast("Erro ao gerar planilha Excel.", "error");
-      }
-    }
-
-    // 5B. Exportar Relatório Visual Fiel ao Painel (PDF Alta Resolução)
-    async function exportDashboardPDF() {
-      closeExportMenu();
-      const captureEl = document.getElementById("dashboard-capture-area");
-      if (!captureEl || typeof html2canvas === "undefined" || typeof window.jspdf === "undefined") {
-        showToast("Bibliotecas de captura PDF indisponíveis.", "error");
-        return;
-      }
-
-      setExportLoading(true, "Gerando PDF do Painel...");
-      showToast("Capturando visualização completa do painel e gráficos...", "info");
-
-      try {
-        const isDark = document.documentElement.classList.contains("dark");
-        const bgColor = isDark ? "#090d16" : "#f8fafc";
-
-        const canvas = await html2canvas(captureEl, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: bgColor,
-          logging: false,
-          windowWidth: 1360
-        });
-
-        const imgData = canvas.toDataURL("image/png", 1.0);
-        const { jsPDF } = window.jspdf;
-
-        // Cria PDF sob medida em modo paisagem/retrato proporcional ao painel para manter gráficos intactos sem cortes
-        const imgWidthMm = 297; // Largura A4 Landscape
-        const imgHeightMm = (canvas.height * imgWidthMm) / canvas.width;
-
-        const pdf = new jsPDF({
-          orientation: imgHeightMm > imgWidthMm ? "portrait" : "landscape",
-          unit: "mm",
-          format: [imgWidthMm, Math.max(imgHeightMm + 16, 210)]
-        });
-
-        // Cabeçalho discreto no PDF
-        pdf.setFillColor(isDark ? 15 : 241, isDark ? 23 : 245, isDark ? 42 : 249);
-        pdf.rect(0, 0, imgWidthMm, 12, "F");
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(10);
-        pdf.setTextColor(isDark ? 248 : 15, isDark ? 250 : 23, isDark ? 252 : 42);
-        pdf.text("RELATÓRIO EXECUTIVO — OPERAÇÃO B2B O&M (ENTRANTE × PRODUZIDO × ESTOQUE)", 8, 8);
-
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(8);
-        pdf.setTextColor(148, 163, 184);
-        pdf.text(`Gerado em ${new Date().toLocaleString("pt-BR")}`, imgWidthMm - 55, 8);
-
-        pdf.addImage(imgData, "PNG", 0, 13, imgWidthMm, imgHeightMm, undefined, "FAST");
-
-        const fileName = `Painel_Visual_${getFilterSuffix()}_2026.pdf`;
-        pdf.save(fileName);
-        showToast(`Relatório Visual PDF "${fileName}" gerado com sucesso!`, "success");
-      } catch (err) {
-        console.error(err);
-        showToast("Falha ao gerar o PDF visual do painel.", "error");
-      } finally {
-        setExportLoading(false);
-      }
-    }
-
-    // 5C. Exportar Gráficos Individuais em PNG com Fundo Preservado
-    function downloadCanvasWithBg(canvasId, filename) {
-      const sourceCanvas = document.getElementById(canvasId);
-      if (!sourceCanvas) return;
-
-      const isDark = document.documentElement.classList.contains("dark");
-      const tempCanvas = document.createElement("canvas");
-      tempCanvas.width = sourceCanvas.width;
-      tempCanvas.height = sourceCanvas.height;
-
-      const tCtx = tempCanvas.getContext("2d");
-      tCtx.fillStyle = isDark ? "#0f172a" : "#ffffff";
-      tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-      tCtx.drawImage(sourceCanvas, 0, 0);
-
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = filename;
-      link.href = tempCanvas.toDataURL("image/png", 1.0);
+      link.href = url;
+      link.download = "Resumo_B2B_OM_Entrante_Produzido_Estoque.csv";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-    }
-
-    function exportChartsPNG() {
-      closeExportMenu();
-      const suffix = getFilterSuffix();
-      downloadCanvasWithBg("dailyComboChart", `Grafico_Evolucao_Diaria_${suffix}.png`);
-      setTimeout(() => {
-        downloadCanvasWithBg("clusterChart", `Grafico_Clusters_${suffix}.png`);
-      }, 250);
-      setTimeout(() => {
-        downloadCanvasWithBg("tmaDailyChart", `Grafico_TMA_Diario_${suffix}.png`);
-        showToast("Os 3 gráficos foram exportados em PNG de alta nitidez!", "success");
-      }, 500);
-    }
-
-    // 5D. Pacote Completo (Planilha Excel + Relatório Visual PDF)
-    async function exportFullBundle() {
-      closeExportMenu();
-      exportExcelWorkbook();
-      await new Promise(resolve => setTimeout(resolve, 450));
-      await exportDashboardPDF();
+      URL.revokeObjectURL(url);
+      showToast("Arquivo CSV exportado com sucesso!", "success");
     }
 
     function toggleTheme() {
@@ -1780,14 +1579,61 @@
       renderTmaDailyChart();
     }
 
+    function openDataModal() {
+      const modal = document.getElementById("data-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDataModal() {
+      const modal = document.getElementById("data-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function syncFromCustomUrl() {
+      const url = document.getElementById("sheet-url-input").value.trim();
+      if (!url) {
+        showToast("Informe uma URL válida do Google Sheets.", "error");
+        return;
+      }
+      closeDataModal();
+      fetchSheetData(true, url);
+    }
+
+    function processPastedData() {
+      const text = document.getElementById("paste-data-textarea").value;
+      const parsed = parseDelimitedText(text);
+      if (parsed.length === 0) {
+        showToast("Não foi possível identificar registros válidos no texto colado.", "error");
+        return;
+      }
+      allRecords = parsed;
+      setConnectionStatus("online", `Dados Colados Manualmente (${allRecords.length} BDs)`);
+      updateTimestamp();
+      populateFilterOptions();
+      applyFilters();
+      closeDataModal();
+      showToast(`${allRecords.length} BDs processados com sucesso!`, "success");
+    }
+
+    function restoreEmbeddedBase() {
+      allRecords = buildEmbeddedRecords();
+      setConnectionStatus("fallback", `Base Consolidada Oficial (${allRecords.length} BDs)`);
+      updateTimestamp();
+      populateFilterOptions();
+      applyFilters();
+      closeDataModal();
+      showToast("Base oficial consolidada (678 BDs) restaurada.", "info");
+    }
+
     // Inicialização ao carregar a página
     window.addEventListener("DOMContentLoaded", () => {
-      // Inicia imediatamente com a base oficial para renderização instantânea
+      // Inicia imediatamente com a base oficial para renderização instantânea e tenta sincronizar online
       allRecords = buildEmbeddedRecords();
       populateFilterOptions();
       applyFilters();
-      // Sincroniza silenciosamente em segundo plano com a planilha publicada
-      fetchSheetData();
+      fetchSheetData(false);
     });
   </script>
 </body>
