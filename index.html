@@ -464,9 +464,6 @@
               <h2 class="text-base font-bold text-slate-900 dark:text-white">Fila Atual — BDs em Aberto (Estoque Restante)</h2>
               <span id="open-bds-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">8 BDs</span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Chamados sem data de encerramento (<code class="font-mono">Dia Encerramento = 0</code> ou <code class="font-mono">DATA_FIM</code> vazia)
-            </p>
           </div>
         </div>
 
@@ -1350,21 +1347,34 @@
             {
               label: "Média Diária de Entrante (BDs/dia)",
               data: avgData,
-              backgroundColor: "rgba(6, 182, 212, 0.85)",
+              backgroundColor: "rgba(6, 182, 212, 0.88)",
               borderColor: "#06b6d4",
               borderWidth: 1,
               borderRadius: 8,
               maxBarThickness: 64,
               datalabels: {
-                display: true,
-                anchor: "end",
-                align: "top",
-                offset: 4,
-                color: tokens.isDark ? "#67e8f9" : "#0e7490",
-                font: { weight: "bold", size: 11 },
-                formatter: (val, context) => {
-                  const total = sortedByAvg[context.dataIndex]?.entrante || 0;
-                  return `${Number(val).toFixed(1).replace(".", ",")} BDs/dia (${formatNumber(total)})`;
+                labels: {
+                  topAvg: {
+                    display: true,
+                    anchor: "end",
+                    align: "top",
+                    offset: 4,
+                    color: tokens.isDark ? "#67e8f9" : "#0e7490",
+                    font: { weight: "bold", size: 11 },
+                    formatter: (val) => `${Number(val).toFixed(1).replace(".", ",")} BDs/dia`
+                  },
+                  bottomTotal: {
+                    display: true,
+                    anchor: "start",
+                    align: "end",
+                    offset: 6,
+                    color: "#ffffff",
+                    font: { weight: "800", size: 11 },
+                    formatter: (val, context) => {
+                      const total = sortedByAvg[context.dataIndex]?.entrante || 0;
+                      return formatNumber(total);
+                    }
+                  }
                 }
               }
             }
@@ -1929,21 +1939,34 @@
                 {
                   label: "Média Diária de Entrante (BDs/dia)",
                   data: avgData,
-                  backgroundColor: "rgba(8, 145, 178, 0.88)",
+                  backgroundColor: "rgba(8, 145, 178, 0.9)",
                   borderColor: "#0e7490",
                   borderWidth: 1,
                   borderRadius: 8,
                   maxBarThickness: 68,
                   datalabels: {
-                    display: true,
-                    anchor: "end",
-                    align: "top",
-                    offset: 4,
-                    color: "#0e7490",
-                    font: { weight: "bold", size: 12 },
-                    formatter: (val, context) => {
-                      const total = sortedByAvg[context.dataIndex]?.entrante || 0;
-                      return `${Number(val).toFixed(1).replace(".", ",")} BDs/dia (${formatNumber(total)})`;
+                    labels: {
+                      topAvg: {
+                        display: true,
+                        anchor: "end",
+                        align: "top",
+                        offset: 4,
+                        color: "#0e7490",
+                        font: { weight: "bold", size: 12 },
+                        formatter: (val) => `${Number(val).toFixed(1).replace(".", ",")} BDs/dia`
+                      },
+                      bottomTotal: {
+                        display: true,
+                        anchor: "start",
+                        align: "end",
+                        offset: 6,
+                        color: "#ffffff",
+                        font: { weight: "800", size: 12 },
+                        formatter: (val, context) => {
+                          const total = sortedByAvg[context.dataIndex]?.entrante || 0;
+                          return formatNumber(total);
+                        }
+                      }
                     }
                   }
                 }
