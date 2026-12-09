@@ -739,11 +739,89 @@
       return result;
     }
 
-    function extractDayFromDateStr(dateStr) {
-      if (!dateStr) return 0;
-      const match = String(dateStr).trim().match(/^(\d{1,2})\/(\d{1,2})\/\d{2,4}/);
-      if (match) return parseInt(match[1], 10);
-      return 0;
+    // Detecta automaticamente o padrão de data da base (MM/DD/YYYY vs DD/MM/YYYY vs YYYY-MM-DD)
+    function detectDateFormatMode(dateStrings) {
+      let hasPart1Gt12 = false;
+      let hasPart2Gt12 = false;
+      let part1Set = new Set();
+      let part2Set = new Set();
+
+      for (const raw of dateStrings) {
+        if (!raw) continue;
+        const m = String(raw).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+        if (m) {
+          const p1 = parseInt(m[1], 10);
+          const p2 = parseInt(m[2], 10);
+          if (p1 > 12) hasPart1Gt12 = true;
+          if (p2 > 12) hasPart2Gt12 = true;
+          part1Set.add(p1);
+          part2Set.add(p2);
+        }
+      }
+
+      if (hasPart1Gt12 && !hasPart2Gt12) return "DMY";
+      if (hasPart2Gt12 && !hasPart1Gt12) return "MDY";
+      // Se p1 é constante (ex: sempre mês 12) e p2 varia (dias 1..9), o formato é MM/DD/YYYY
+      if (part1Set.size === 1 && part2Set.size > 1) return "MDY";
+      if (part2Set.size === 1 && part1Set.size > 1) return "DMY";
+      return "MDY";
+    }
+
+    function parseFlexibleDate(dateStr, formatMode = "MDY") {
+      if (!dateStr) return null;
+      const clean = String(dateStr).trim();
+
+      // Formato ISO: YYYY-MM-DD HH:mm
+      const isoMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
+      if (isoMatch) {
+        return {
+          year: parseInt(isoMatch[1], 10),
+          month: parseInt(isoMatch[2], 10),
+          day: parseInt(isoMatch[3], 10),
+          time: isoMatch[4] || ""
+        };
+      }
+
+      // Formato com barras: A/B/YYYY HH:mm
+      const slashMatch = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?))?/);
+      if (slashMatch) {
+        const p1 = parseInt(slashMatch[1], 10);
+        const p2 = parseInt(slashMatch[2], 10);
+        let year = parseInt(slashMatch[3], 10);
+        if (year < 100) year += 2000;
+
+        let day, month;
+        if (p1 > 12) {
+          day = p1;
+          month = p2;
+        } else if (p2 > 12) {
+          month = p1;
+          day = p2;
+        } else if (formatMode === "MDY") {
+          month = p1;
+          day = p2;
+        } else {
+          day = p1;
+          month = p2;
+        }
+
+        return {
+          year,
+          month,
+          day,
+          time: slashMatch[4] || ""
+        };
+      }
+
+      return null;
+    }
+
+    function formatDisplayDateBR(parsedDate, fallbackStr = "") {
+      if (!parsedDate) return fallbackStr;
+      const dd = String(parsedDate.day).padStart(2, "0");
+      const mm = String(parsedDate.month).padStart(2, "0");
+      const yyyy = parsedDate.year;
+      return parsedDate.time ? `${dd}/${mm}/${yyyy} ${parsedDate.time}` : `${dd}/${mm}/${yyyy}`;
     }
 
     function parseSheetTextToRecords(rawText) {
@@ -768,30 +846,42 @@
       const idxDiaAb = findCol(["dia abertura", "abertura"]);
       const idxDiaEnc = findCol(["dia encerramento", "encerramento"]);
 
+      // Analisa todas as datas da planilha primeiro para detectar o padrão (MM/DD/YYYY ou DD/MM/YYYY)
+      const allRawDates = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i], delimiter);
+        if (cols[idxInicio >= 0 ? idxInicio : 2]) allRawDates.push(cols[idxInicio >= 0 ? idxInicio : 2]);
+        if (cols[idxFim >= 0 ? idxFim : 3]) allRawDates.push(cols[idxFim >= 0 ? idxFim : 3]);
+      }
+      const detectedFormat = detectDateFormatMode(allRawDates);
+
       const parsed = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delimiter);
         const bdVal = (cols[idxBD >= 0 ? idxBD : 0] || "").trim();
         if (!bdVal || !/^\d+/.test(bdVal)) continue;
 
-        const dataInicio = (cols[idxInicio >= 0 ? idxInicio : 2] || "").trim();
-        const dataFim = (cols[idxFim >= 0 ? idxFim : 3] || "").trim();
+        const rawInicio = (cols[idxInicio >= 0 ? idxInicio : 2] || "").trim();
+        const rawFim = (cols[idxFim >= 0 ? idxFim : 3] || "").trim();
+        const parsedInicio = parseFlexibleDate(rawInicio, detectedFormat);
+        const parsedFim = parseFlexibleDate(rawFim, detectedFormat);
+
+        const dataInicio = formatDisplayDateBR(parsedInicio, rawInicio);
+        const dataFim = formatDisplayDateBR(parsedFim, rawFim);
+
         const cluster = ((cols[idxCluster >= 0 ? idxCluster : 4] || "NÃO INFORMADO").trim() || "NÃO INFORMADO").toUpperCase();
         const tempoRaw = (cols[idxTempo >= 0 ? idxTempo : 5] || "").replace(",", ".").trim();
         const tempoProd = tempoRaw !== "" && !isNaN(parseFloat(tempoRaw)) ? parseFloat(tempoRaw) : null;
         const gestor = ((cols[idxGestor >= 0 ? idxGestor : 6] || "O&M").trim() || "O&M").toUpperCase();
 
-        let diaAbertura = parseInt(cols[idxDiaAb >= 0 ? idxDiaAb : 7], 10);
-        if (isNaN(diaAbertura) || diaAbertura <= 0) {
-          diaAbertura = extractDayFromDateStr(dataInicio);
-        }
+        // Prioriza a data real extraída de DATA_INICIO e DATA_FIM para evitar conflito quando a planilha muda de padrão
+        let diaAbertura = parsedInicio ? parsedInicio.day : parseInt(cols[idxDiaAb >= 0 ? idxDiaAb : 7], 10);
+        if (isNaN(diaAbertura) || diaAbertura <= 0) diaAbertura = 0;
 
-        let diaEncerramento = parseInt(cols[idxDiaEnc >= 0 ? idxDiaEnc : 8], 10);
-        if (isNaN(diaEncerramento)) {
-          diaEncerramento = dataFim ? extractDayFromDateStr(dataFim) : 0;
-        }
-        if (!dataFim && diaEncerramento > 0) {
-          diaEncerramento = 0;
+        let diaEncerramento = 0;
+        if (rawFim) {
+          diaEncerramento = parsedFim ? parsedFim.day : parseInt(cols[idxDiaEnc >= 0 ? idxDiaEnc : 8], 10);
+          if (isNaN(diaEncerramento) || diaEncerramento <= 0) diaEncerramento = 0;
         }
 
         parsed.push({
