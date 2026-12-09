@@ -894,11 +894,14 @@
       }
       const dateConvention = detectSheetDateConvention(inicioDates);
 
+      const seenBDs = new Set();
       const parsed = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delimiter);
         const bdVal = (cols[idxBD >= 0 ? idxBD : 0] || "").trim();
         if (!bdVal || !/^\d+$/.test(bdVal)) continue;
+        if (seenBDs.has(bdVal)) continue;
+        seenBDs.add(bdVal);
 
         const rawInicio = (cols[idxInicio >= 0 ? idxInicio : 2] || "").trim();
         const rawFim = (cols[idxFim >= 0 ? idxFim : 3] || "").trim();
@@ -911,8 +914,8 @@
         const cluster = ((cols[idxCluster >= 0 ? idxCluster : 4] || "NÃO INFORMADO").trim() || "NÃO INFORMADO").toUpperCase();
         const tempoRaw = (cols[idxTempo >= 0 ? idxTempo : 5] || "").replace(",", ".").trim();
         const tempoProd = tempoRaw !== "" && !isNaN(parseFloat(tempoRaw)) ? parseFloat(tempoRaw) : null;
-        const gestorRaw = (cols[idxGestor >= 0 ? idxGestor : 6] || "O&M").trim().toUpperCase();
-        const gestor = gestorRaw.includes("O&M") ? "O&M" : (gestorRaw || "O&M");
+        const gestorRaw = (cols[idxGestor >= 0 ? idxGestor : 6] || "").trim().toUpperCase();
+        const gestor = gestorRaw || "OUTROS";
 
         // Lê explicitamente as colunas 'Dia abertura' e 'Dia Encerramento' da planilha
         const rawDiaAb = idxDiaAb >= 0 ? (cols[idxDiaAb] || "").trim() : "";
@@ -920,11 +923,11 @@
         const sheetDiaAb = rawDiaAb !== "" ? parseInt(rawDiaAb, 10) : NaN;
         const sheetDiaEnc = rawDiaEnc !== "" ? parseInt(rawDiaEnc, 10) : NaN;
 
-        // Backlog de Novembro: Dia abertura vazio/0 OU DATA_INICIO em Novembro (ex: 11/30/2026)
+        // Backlog de Novembro: DATA_INICIO em Novembro (ex: 11/30/2026) OU Dia abertura vazio/0
         const isPrevMonthBacklog =
-          (idxDiaAb >= 0 && (rawDiaAb === "" || sheetDiaAb === 0)) ||
+          (parsedInicio && parsedInicio.month === 11) ||
           !rawInicio ||
-          (parsedInicio && parsedInicio.month === 11);
+          (idxDiaAb >= 0 && (rawDiaAb === "" || sheetDiaAb === 0));
 
         const mesAbertura = isPrevMonthBacklog ? 11 : 12;
         let diaAbertura = 0;
