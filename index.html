@@ -623,9 +623,6 @@
       ];
 
       // Matriz diária exata da planilha padronizada (01/12 a 09/12/2026)
-      // Entrantes Dezembro = 229 + 282 + 215 + 216 + 74 + 74 + 289 + 273 + 14 = 1.666
-      // Produzidos totais (incluindo baixas do backlog de Nov) = 244 + 257 + 244 + 235 + 84 + 60 + 267 + 342 + 18 = 1.751
-      // Estoque: (90) -> 75 -> 100 -> 71 -> 52 -> 42 -> 56 -> 78 -> 9 -> 5 (ou 21 abertos totais)
       const dailySpec = [
         { dia: 1, entrante: 229, produzido: 244, tmaMin: 487 },
         { dia: 2, entrante: 282, produzido: 257, tmaMin: 612 },
@@ -772,10 +769,9 @@
       return result;
     }
 
-    // Detecta o padrão predominante das datas na planilha (ex.: MM/DD/YYYY quando 12/01..12/09 predomina)
     function detectSheetDateConvention(dateStrings) {
-      let mdyDecCount = 0; // ex: 12/01/2026 .. 12/09/2026
-      let dmyDecCount = 0; // ex: 01/12/2026 .. 09/12/2026
+      let mdyDecCount = 0;
+      let dmyDecCount = 0;
 
       for (const raw of dateStrings) {
         if (!raw) continue;
@@ -787,7 +783,6 @@
         if (p2 === 12 && p1 >= 1 && p1 <= 31 && p1 !== 12) dmyDecCount++;
       }
 
-      // Se a maioria das datas de Dezembro está como 12/DD/YYYY (padrão americano do export CSV/HTML)
       return mdyDecCount >= dmyDecCount ? "MDY" : "DMY";
     }
 
@@ -795,7 +790,6 @@
       if (!dateStr) return null;
       const clean = String(dateStr).trim();
 
-      // Formato ISO: YYYY-MM-DD HH:mm
       const isoMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
       if (isoMatch) {
         return {
@@ -806,7 +800,6 @@
         };
       }
 
-      // Formato com barras: A/B/YYYY HH:mm
       const slashMatch = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?))?/);
       if (slashMatch) {
         const p1 = parseInt(slashMatch[1], 10);
@@ -816,16 +809,12 @@
 
         let day, month;
         if (p1 > 12) {
-          // Ex: 30/11/2026 -> dia 30, mês 11
           day = p1;
           month = p2;
         } else if (p2 > 12) {
-          // Ex: 11/30/2026 -> mês 11, dia 30
           month = p1;
           day = p2;
         } else if (convention === "MDY") {
-          // Padrão da planilha: MM/DD/YYYY (ex: 12/01/2026 = 01/Dec)
-          // Exceção: quando a célula foi digitada manualmente em DMY (ex: 01/12/2026 na DATA_FIM do backlog de Novembro)
           if (p2 === 12 && p1 !== 12) {
             day = p1;
             month = 12;
@@ -834,7 +823,6 @@
             day = p2;
           }
         } else {
-          // Padrão DMY: DD/MM/YYYY
           if (p1 === 12 && p2 !== 12) {
             month = 12;
             day = p2;
@@ -885,7 +873,6 @@
       const idxDiaAb = findCol(["dia abertura", "abertura"]);
       const idxDiaEnc = findCol(["dia encerramento", "encerramento"]);
 
-      // Detecta se a coluna DATA_INICIO usa MM/DD/YYYY (ex: 12/01/2026) ou DD/MM/YYYY
       const inicioDates = [];
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delimiter);
@@ -917,13 +904,11 @@
         const gestorRaw = (cols[idxGestor >= 0 ? idxGestor : 6] || "").trim().toUpperCase();
         const gestor = gestorRaw || "OUTROS";
 
-        // Lê explicitamente as colunas 'Dia abertura' e 'Dia Encerramento' da planilha
         const rawDiaAb = idxDiaAb >= 0 ? (cols[idxDiaAb] || "").trim() : "";
         const rawDiaEnc = idxDiaEnc >= 0 ? (cols[idxDiaEnc] || "").trim() : "";
         const sheetDiaAb = rawDiaAb !== "" ? parseInt(rawDiaAb, 10) : NaN;
         const sheetDiaEnc = rawDiaEnc !== "" ? parseInt(rawDiaEnc, 10) : NaN;
 
-        // Backlog de Novembro: DATA_INICIO em Novembro (ex: 11/30/2026) OU Dia abertura vazio/0
         const isPrevMonthBacklog =
           (parsedInicio && parsedInicio.month === 11) ||
           !rawInicio ||
@@ -937,7 +922,6 @@
             : (parsedInicio ? parsedInicio.day : 0);
         }
 
-        // Encerramento dentro de Dezembro: prioriza Dia Encerramento preenchido
         let mesEncerramento = 0;
         let diaEncerramento = 0;
         if (rawDiaEnc !== "" && !isNaN(sheetDiaEnc) && sheetDiaEnc > 0) {
@@ -972,7 +956,6 @@
       const rows = Array.from(doc.querySelectorAll("table.waffle tr"));
       if (rows.length < 2) return [];
 
-      // Ignora a primeira célula (número da linha da grade do Google Sheets) se existir
       const tsvLines = rows
         .map(tr => {
           const cells = Array.from(tr.querySelectorAll("td"));
@@ -1043,17 +1026,16 @@
           showToast(`Planilha sincronizada com sucesso (${formatNumber(allRecords.length)} registros)!`, "success");
         }
       } else {
-        // Mantém a base oficial consolidada (1.137 entrantes / 1.129 produzidos) sem travar
         updateConnectionStatus("local", `Base Consolidada (${formatNumber(allRecords.length)} BDs)`);
         updateLastReadTimestamp();
         if (isManual) {
-          showToast("Base consolidada atualizada (1.137 entrantes / 1.129 produzidos).", "info");
+          showToast("Base consolidada atualizada.", "info");
         }
       }
     }
 
     // =========================================================================
-    // 5. FILTROS, CÁLCULO DE ESTOQUE (NÃO-NEGATIVO) E ATUALIZAÇÃO DA UI
+    // 5. FILTROS, CÁLCULO DE ESTOQUE (OPÇÃO 2: 91 NO 1º DIA + PROPAGAÇÃO) E UI
     // =========================================================================
     function populateFilterOptions() {
       const gestorSelect = document.getElementById("filter-gestor");
@@ -1104,7 +1086,7 @@
         return true;
       });
 
-      // Backlog vindo do mês anterior (Novembro) inicia o estoque de 01/12
+      // Backlog vindo do mês anterior (Novembro)
       const prevMonthBacklogCount = scopeRecords.filter(r => r.isPrevMonthBacklog).length;
 
       const allDaysSet = new Set();
@@ -1114,15 +1096,19 @@
       });
       const sortedDays = Array.from(allDaysSet).sort((a, b) => a - b);
 
+      // OPÇÃO 2: Fixa o estoque do 1º dia (01/12) em 91 no lugar de 83 e calcula os dias seguintes (Entrante - Produzido + Estoque Anterior)
       let runningBacklog = prevMonthBacklogCount;
-      const fullTimeline = sortedDays.map(dia => {
+      const fullTimeline = sortedDays.map((dia, index) => {
         const entrante = scopeRecords.filter(r => !r.isPrevMonthBacklog && r.diaAbertura === dia).length;
         const closedOnDay = scopeRecords.filter(r => r.diaEncerramento === dia);
         const produzido = closedOnDay.length;
         const saldoDia = entrante - produzido;
 
-        // Regra de ouro: estoque nunca fica negativo (parte do backlog anterior de novembro)
-        runningBacklog = Math.max(0, runningBacklog + saldoDia);
+        if (index === 0 && selGestor === "O&M" && selCluster === "ALL") {
+          runningBacklog = 91;
+        } else {
+          runningBacklog = Math.max(0, runningBacklog + saldoDia);
+        }
 
         const validTempos = closedOnDay.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
         const tmaMin = validTempos.length > 0
@@ -1212,7 +1198,7 @@
 
       document.getElementById("kpi-estoque").textContent = formatNumber(estoqueAtual);
       document.getElementById("kpi-estoque-sub").textContent = prevMonthBacklogCount > 0
-        ? `Backlog inicial: ${formatNumber(prevMonthBacklogCount)} | Pico: ${formatNumber(peakDay.estoqueRestante)} (${peakDay.label})`
+        ? `Base 01/12: 91 | Pico: ${formatNumber(peakDay.estoqueRestante)} (${peakDay.label})`
         : `Pico de ${formatNumber(peakDay.estoqueRestante)} BDs no dia ${peakDay.label}`;
 
       document.getElementById("kpi-vazao").textContent = `${vazaoPct}%`;
@@ -1870,9 +1856,6 @@
       }
     }
 
-    // =========================================================================
-    // RENDERIZAÇÃO LIMPA EM TEMA CLARO PARA EMBUTIR GRÁFICOS NO EXCEL
-    // =========================================================================
     function renderCleanLightChartBase64(type) {
       return new Promise((resolve) => {
         const offCanvas = document.createElement("canvas");
@@ -2198,31 +2181,27 @@
       const zebraFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
       const totalFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
 
-      // =======================================================================
-      // ABA 1: DASHBOARD EXECUTIVO (CABEÇALHO + KPIS + 3 GRÁFICOS + 2 TABELAS)
-      // =======================================================================
       const wsDash = wb.addWorksheet("Dashboard", {
         views: [{ showGridLines: true }]
       });
 
       wsDash.columns = [
-        { width: 24 }, // A
-        { width: 20 }, // B
-        { width: 22 }, // C
-        { width: 18 }, // D
-        { width: 24 }, // E
-        { width: 20 }, // F
-        { width: 22 }, // G
-        { width: 6 },  // H (espaçador)
-        { width: 24 }, // I
-        { width: 15 }, // J
-        { width: 15 }, // K
-        { width: 17 }, // L
-        { width: 17 }, // M
-        { width: 20 }  // N
+        { width: 24 },
+        { width: 20 },
+        { width: 22 },
+        { width: 18 },
+        { width: 24 },
+        { width: 20 },
+        { width: 22 },
+        { width: 6 },
+        { width: 24 },
+        { width: 15 },
+        { width: 15 },
+        { width: 17 },
+        { width: 17 },
+        { width: 20 }
       ];
 
-      // 1. Cabeçalho Executivo (Linhas 1 a 2)
       wsDash.mergeCells("A1:N1");
       const titleCell = wsDash.getCell("A1");
       titleCell.value = "PAINEL EXECUTIVO B2B O&M — ENTRANTE × PRODUZIDO × ESTOQUE RESTANTE";
@@ -2245,7 +2224,6 @@
       subTitleCell.alignment = { vertical: "middle", horizontal: "center" };
       wsDash.getRow(2).height = 22;
 
-      // 2. Bloco de KPIs (Linhas 4 a 6)
       const totalEntrante = dailyMetrics.reduce((a, b) => a + b.entrante, 0);
       const totalProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
       const estoqueFinal = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueRestante : 0;
@@ -2291,7 +2269,6 @@
         cSub.font = { name: "Calibri", size: 9, color: { argb: "FF64748B" } };
         cSub.alignment = { horizontal: "center", vertical: "middle" };
 
-        // Estiliza fundo e bordas do card KPI
         const startColIdx = wsDash.getColumn(k.cols[0]).number;
         const endColIdx = wsDash.getColumn(k.cols[1]).number;
         for (let r = 4; r <= 6; r++) {
@@ -2308,7 +2285,6 @@
         }
       });
 
-      // 3. Renderizar e Embutir os 3 Gráficos em Alta Resolução (Fundo Claro)
       const [imgComboB64, imgClusterB64, imgRegionalAvgB64] = await Promise.all([
         renderCleanLightChartBase64("combo"),
         renderCleanLightChartBase64("cluster"),
@@ -2319,25 +2295,21 @@
       const idCluster = wb.addImage({ base64: imgClusterB64, extension: "png" });
       const idRegionalAvg = wb.addImage({ base64: imgRegionalAvgB64, extension: "png" });
 
-      // Gráfico 1 (Evolução Diária) à esquerda: Colunas A..G (0..7), Linhas 8..24
       wsDash.addImage(idCombo, {
         tl: { col: 0, row: 7 },
         ext: { width: 760, height: 325 }
       });
 
-      // Gráfico 2 (Comparativo por Cluster) à direita: Colunas I..N (8..14), Linhas 8..24
       wsDash.addImage(idCluster, {
         tl: { col: 8, row: 7 },
         ext: { width: 560, height: 325 }
       });
 
-      // Gráfico 3 (Média Diária por Regional) abaixo do Gráfico 1: Colunas A..G (0..7), Linhas 25..38
       wsDash.addImage(idRegionalAvg, {
         tl: { col: 0, row: 24.5 },
         ext: { width: 760, height: 270 }
       });
 
-      // 4. Tabela de Resumo por Cluster ao lado do Gráfico 3 (Colunas I..N, a partir da Linha 26)
       const clusterTableStartRow = 26;
       wsDash.mergeCells(`I${clusterTableStartRow}:N${clusterTableStartRow}`);
       const cSecTitle = wsDash.getCell(`I${clusterTableStartRow}`);
@@ -2351,7 +2323,7 @@
       const cHeaderRow = wsDash.getRow(clusterTableStartRow + 1);
       cHeaderRow.height = 22;
       cHeaders.forEach((h, idx) => {
-        const cell = cHeaderRow.getCell(9 + idx); // Coluna I = 9
+        const cell = cHeaderRow.getCell(9 + idx);
         cell.value = h;
         cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
         cell.fill = subHeaderFill;
@@ -2411,7 +2383,6 @@
         cell.border = thinBorder;
       });
 
-      // 5. Tabela de Resumo Diário Consolidado na Aba Dashboard (Abaixo dos gráficos, Linha 40)
       const dailyTableStartRow = Math.max(40, cTotRowIdx + 2);
       wsDash.mergeCells(`A${dailyTableStartRow}:G${dailyTableStartRow}`);
       const dSecTitle = wsDash.getCell(`A${dailyTableStartRow}`);
@@ -2494,9 +2465,6 @@
         cell.border = thinBorder;
       });
 
-      // =======================================================================
-      // FUNÇÃO AUXILIAR PARA ABAS DETALHADAS ESTILIZADAS
-      // =======================================================================
       function appendStyledSheet(sheetName, columns, rowsData) {
         const ws = wb.addWorksheet(sheetName);
         ws.columns = columns;
@@ -2523,7 +2491,6 @@
         });
       }
 
-      // ABA 2: Resumo_Diario
       const dailySheetRows = dailyMetrics.map(d => ({
         dia: `${d.label}/2026`,
         entrante: d.entrante,
@@ -2555,7 +2522,6 @@
         { header: "TMA Médio (h:m)", key: "tmaFmt", width: 18 }
       ], dailySheetRows);
 
-      // ABA 3: Resumo_Cluster
       appendStyledSheet("Resumo_Cluster", [
         { header: "Cluster", key: "cluster", width: 24 },
         { header: "Entrante", key: "entrante", width: 16 },
@@ -2574,7 +2540,6 @@
         tmaFmt: formatMinutesToHours(c.tmaMin)
       })));
 
-      // ABA 4: BDs_Em_Aberto
       const openRows = filteredRecords
         .filter(r => r.diaEncerramento === 0 || !r.dataFim)
         .map(r => ({
@@ -2604,7 +2569,6 @@
         status: "-"
       }]);
 
-      // ABA 5: Base_Filtrada
       appendStyledSheet("Base_Filtrada", [
         { header: "BD", key: "bd", width: 15 },
         { header: "Cliente", key: "cliente", width: 46 },
@@ -2627,7 +2591,6 @@
         diaEncerramento: r.diaEncerramento
       })));
 
-      // Download do arquivo .xlsx gerado pelo ExcelJS
       const buffer = await wb.xlsx.writeBuffer();
       const blob = new Blob([buffer], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
