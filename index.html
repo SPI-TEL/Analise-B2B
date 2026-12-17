@@ -84,7 +84,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Monitoramento de Entrante × Produzido × Estoque Restante (Sem Saldo Negativo)
+              Monitoramento de Entrante × Produzido × Estoque Inicial (Sem Saldo Negativo)
             </p>
           </div>
         </div>
@@ -285,7 +285,7 @@
           <span id="kpi-estoque" class="text-3xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">8</span>
           <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs em fila</span>
         </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" id="kpi-estoque-sub">Backlog anterior: 0 BDs</p>
+        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" id="kpi-estoque-sub">Backlog 30/11: 91</p>
       </div>
 
       <!-- KPI 4: Taxa de Vazão -->
@@ -325,13 +325,13 @@
 
     <!-- Charts Grid -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Main Combined Chart: Entrante x Produzido x Estoque Restante -->
+      <!-- Main Combined Chart: Entrante x Produzido x Estoque Inicial -->
       <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Evolução Diária: Entrante × Produzido × Estoque Restante</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">Evolução Diária: Entrante × Produzido × Estoque Inicial</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-              Rótulos exibem o volume diário nas barras e o estoque acumulado nos badges âmbar.
+              Rótulos exibem o volume diário nas barras e o estoque inicial (vindo do dia anterior) nos badges âmbar.
             </p>
           </div>
           <div class="flex items-center gap-3 text-xs shrink-0">
@@ -405,7 +405,7 @@
               <th class="py-3.5 px-4 text-center">Entrante (Abertura)</th>
               <th class="py-3.5 px-4 text-center">Produzido (Encerramento)</th>
               <th class="py-3.5 px-4 text-center">Saldo do Dia</th>
-              <th class="py-3.5 px-4 text-center">Estoque Restante Acumulado</th>
+              <th class="py-3.5 px-4 text-center">Estoque Inicial do Dia</th>
               <th class="py-3.5 px-4 text-center">Status da Fila</th>
               <th class="py-3.5 px-4 text-center">TMA do Dia</th>
             </tr>
@@ -614,7 +614,6 @@
       ];
 
       // Backlog de Novembro = 90 BDs (DATA_INICIO = 11/30/2026 4:20, Dia abertura vazio)
-      // Encerramentos do Backlog Novembro: 77 no dia 01/12, 6 no dia 02/12, 4 no dia 03/12, 3 no dia 07/12
       const novClosures = [
         ...Array(77).fill(1),
         ...Array(6).fill(2),
@@ -1035,7 +1034,7 @@
     }
 
     // =========================================================================
-    // 5. FILTROS, CÁLCULO DE ESTOQUE (BACKLOG 30/11 = 91 + SALDO DO DIA) E UI
+    // 5. FILTROS, CÁLCULO DE ESTOQUE INICIAL (91 EM 01/12, 84 EM 02/12...) E UI
     // =========================================================================
     function populateFilterOptions() {
       const gestorSelect = document.getElementById("filter-gestor");
@@ -1096,7 +1095,7 @@
       });
       const sortedDays = Array.from(allDaysSet).sort((a, b) => a - b);
 
-      // Define 91 como estoque inicial (vindo de 30/11) e já aplica o saldo do dia 01/12
+      // Define 91 como estoque inicial (vindo de 30/11)
       let runningBacklog = (selGestor === "O&M" && selCluster === "ALL")
         ? 91
         : prevMonthBacklogCount;
@@ -1107,6 +1106,8 @@
         const produzido = closedOnDay.length;
         const saldoDia = entrante - produzido;
 
+        // Salva o estoque ANTES de aplicar o saldo do dia (estoque inicial daquele dia)
+        const estoqueInicialDia = runningBacklog;
         runningBacklog = Math.max(0, runningBacklog + saldoDia);
 
         const validTempos = closedOnDay.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
@@ -1120,7 +1121,8 @@
           entrante,
           produzido,
           saldoDia,
-          estoqueRestante: runningBacklog,
+          estoqueRestante: estoqueInicialDia, // Exibe o estoque vindo do dia anterior (91 em 01/12, 84 em 02/12...)
+          estoqueFinal: runningBacklog,       // Guarda o saldo final após o fechamento do dia para o KPI
           tmaMin
         };
       });
@@ -1176,7 +1178,7 @@
     function updateKPIs(prevMonthBacklogCount = 0) {
       const totalEntrante = dailyMetrics.reduce((acc, d) => acc + d.entrante, 0);
       const totalProduzido = dailyMetrics.reduce((acc, d) => acc + d.produzido, 0);
-      const estoqueAtual = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueRestante : 0;
+      const estoqueAtual = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueFinal : 0;
       const numDays = Math.max(1, dailyMetrics.length);
       const mediaDiariaEntrante = (totalEntrante / numDays).toFixed(1).replace(".", ",");
 
@@ -1254,7 +1256,7 @@
       const totProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
       const totSaldo = totEntrante - totProduzido;
       const totSaldoStr = totSaldo > 0 ? `+${totSaldo}` : `${totSaldo}`;
-      const estoqueFinal = dailyMetrics[dailyMetrics.length - 1].estoqueRestante;
+      const estoqueFinal = dailyMetrics[dailyMetrics.length - 1].estoqueFinal;
 
       const closedAll = filteredRecords.filter(r => r.diaEncerramento > 0 && r.tempoProd !== null && !isNaN(r.tempoProd));
       const overallTma = closedAll.length > 0
@@ -1421,7 +1423,7 @@
             },
             {
               type: "line",
-              label: "Estoque Restante Acumulado",
+              label: "Estoque Inicial do Dia",
               data: estoqueData,
               borderColor: "#f59e0b",
               backgroundColor: "#f59e0b",
@@ -1928,7 +1930,7 @@
                 },
                 {
                   type: "line",
-                  label: "Estoque Restante Acumulado",
+                  label: "Estoque Inicial do Dia",
                   data: estoqueData,
                   borderColor: "#d97706",
                   backgroundColor: "#f59e0b",
@@ -1960,7 +1962,7 @@
               plugins: {
                 title: {
                   display: true,
-                  text: "Evolução Diária: Entrante × Produzido × Estoque Restante",
+                  text: "Evolução Diária: Entrante × Produzido × Estoque Inicial",
                   color: "#0f172a",
                   font: { size: 15, weight: "bold" },
                   padding: { bottom: 10 }
@@ -2203,7 +2205,7 @@
 
       wsDash.mergeCells("A1:N1");
       const titleCell = wsDash.getCell("A1");
-      titleCell.value = "PAINEL EXECUTIVO B2B O&M — ENTRANTE × PRODUZIDO × ESTOQUE RESTANTE";
+      titleCell.value = "PAINEL EXECUTIVO B2B O&M — ENTRANTE × PRODUZIDO × ESTOQUE INICIAL";
       titleCell.font = { name: "Calibri", size: 15, bold: true, color: { argb: "FFFFFFFF" } };
       titleCell.fill = headerFill;
       titleCell.alignment = { vertical: "middle", horizontal: "center" };
@@ -2225,7 +2227,7 @@
 
       const totalEntrante = dailyMetrics.reduce((a, b) => a + b.entrante, 0);
       const totalProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
-      const estoqueFinal = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueRestante : 0;
+      const estoqueFinal = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueFinal : 0;
       const vazaoPct = totalEntrante > 0 ? `${((totalProduzido / totalEntrante) * 100).toFixed(1).replace(".", ",")}%` : "100,0%";
       const closedAll = filteredRecords.filter(r => r.diaEncerramento > 0 && r.tempoProd !== null && !isNaN(r.tempoProd));
       const overallTma = closedAll.length > 0
@@ -2396,7 +2398,7 @@
         "Entrante (Abertura)",
         "Produzido (Encerramento)",
         "Saldo do Dia",
-        "Estoque Restante Acumulado",
+        "Estoque Inicial do Dia",
         "Status da Fila",
         "TMA Médio"
       ];
@@ -2515,7 +2517,7 @@
         { header: "Entrante (Abertura)", key: "entrante", width: 22 },
         { header: "Produzido (Encerramento)", key: "produzido", width: 25 },
         { header: "Saldo do Dia", key: "saldo", width: 16 },
-        { header: "Estoque Restante Acumulado", key: "estoque", width: 28 },
+        { header: "Estoque Inicial do Dia", key: "estoque", width: 24 },
         { header: "Status da Fila", key: "status", width: 18 },
         { header: "TMA Médio (min)", key: "tmaMin", width: 18 },
         { header: "TMA Médio (h:m)", key: "tmaFmt", width: 18 }
@@ -2699,7 +2701,7 @@
     }
 
     function exportSummaryCSV() {
-      const headers = ["Dia", "Entrante", "Produzido", "Saldo_Dia", "Estoque_Restante_Acumulado", "TMA_Minutos"];
+      const headers = ["Dia", "Entrante", "Produzido", "Saldo_Dia", "Estoque_Inicial_Dia", "TMA_Minutos"];
       const rows = dailyMetrics.map(d => [
         `${d.label}/2026`,
         d.entrante,
