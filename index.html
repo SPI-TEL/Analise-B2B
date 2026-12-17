@@ -62,100 +62,100 @@
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
   <!-- Toast / Message Banner -->
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Top Navigation Header -->
+  <!-- Top Navigation Header (Compacto) -->
   <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
         <!-- Brand & Title -->
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/20 shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
             </svg>
           </div>
           <div>
             <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="text-lg sm:text-xl font-bold tracking-tight">Operação B2B O&amp;M</h1>
-              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Operação B2B O&amp;M</h1>
+              <span id="connection-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                 <span id="connection-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
                 <span id="connection-text">Sincronizando Sheets...</span>
               </span>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
               Fluxo Diário (Entrante × Produzido) &amp; Composição do Estoque (Em Tela × Tramitado)
             </p>
           </div>
         </div>
 
         <!-- Action Controls -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="fetchSheetData(true)" id="btn-refresh" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm shadow-blue-500/20 transition cursor-pointer">
-            <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="fetchSheetData(true)" id="btn-refresh" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white shadow-sm transition cursor-pointer">
+            <svg id="refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Atualizar Dados</span>
+            <span>Atualizar</span>
           </button>
 
           <!-- Executive Export Dropdown -->
           <div class="relative" id="export-dropdown-wrapper">
-            <button onclick="toggleExportMenu(event)" id="btn-export-report" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 transition cursor-pointer">
-              <svg id="export-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <button onclick="toggleExportMenu(event)" id="btn-export-report" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+              <svg id="export-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              <span id="export-btn-label">Exportar Relatório</span>
-              <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <span id="export-btn-label">Exportar</span>
+              <svg class="w-3 h-3 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
 
-            <div id="export-dropdown-menu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden">
-              <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exportar Visão Atual</p>
+            <div id="export-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden">
+              <div class="px-3 py-2 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exportar Visão Atual</p>
               </div>
-              <div class="p-1.5 space-y-1">
-                <button onclick="handleExport('xlsx')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
-                  <span class="p-2 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
+              <div class="p-1 space-y-0.5">
+                <button onclick="handleExport('xlsx')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-center gap-2.5 cursor-pointer">
+                  <span class="p-1.5 rounded-md bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
                   </span>
                   <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white">Planilha Excel (.xlsx)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Resumo diário, clusters e BDs</p>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Planilha Excel (.xlsx)</p>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Resumo diário consolidado</p>
                   </div>
                 </button>
-                <button onclick="handleExport('pdf')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
-                  <span class="p-2 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                <button onclick="handleExport('pdf')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-center gap-2.5 cursor-pointer">
+                  <span class="p-1.5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                   </span>
                   <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white">Relatório Visual (.pdf)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Painel completo em alta definição</p>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Relatório Visual (.pdf)</p>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Painel em alta definição</p>
                   </div>
                 </button>
-                <button onclick="handleExport('png-panel')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
-                  <span class="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                <button onclick="handleExport('png-panel')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-center gap-2.5 cursor-pointer">
+                  <span class="p-1.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                   </span>
                   <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white">Imagem do Painel (.png)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Captura PNG integral</p>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Imagem do Painel (.png)</p>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Captura PNG integral</p>
                   </div>
                 </button>
-                <button onclick="handleExport('png-charts')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
-                  <span class="p-2 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
+                <button onclick="handleExport('png-charts')" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-center gap-2.5 cursor-pointer">
+                  <span class="p-1.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
                   </span>
                   <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white">Gráficos Individuais (.png)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Baixa os 2 gráficos principais em PNG</p>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white leading-tight">Gráficos Individuais (.png)</p>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400">Baixa os 2 gráficos em PNG</p>
                   </div>
                 </button>
               </div>
             </div>
           </div>
 
-          <button onclick="toggleTheme()" title="Alternar Tema Claro/Escuro" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
+          <button onclick="toggleTheme()" title="Alternar Tema Claro/Escuro" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
             <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
@@ -168,144 +168,144 @@
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main id="dashboard-capture-area" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <!-- Main Content (Compacto para visualização imediata) -->
+  <main id="dashboard-capture-area" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 space-y-3">
 
-    <!-- Filter Bar -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- Filter Bar (Compacta) -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
             </svg>
             <span>Filtros:</span>
           </div>
 
-          <select id="filter-dia" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+          <select id="filter-dia" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
             <option value="ALL">Período: Todos os Dias (01/12 a 17/12)</option>
           </select>
 
-          <select id="filter-cluster" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+          <select id="filter-cluster" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
             <option value="ALL">Cluster: Todos os Clusters</option>
           </select>
 
-          <button onclick="resetFilters()" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline px-2 py-1 cursor-pointer">
+          <button onclick="resetFilters()" class="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline px-1.5 py-1 cursor-pointer">
             Limpar filtros
           </button>
         </div>
 
-        <div class="flex items-center justify-between lg:justify-end gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <div class="flex items-center justify-between lg:justify-end gap-3 text-[11px] text-slate-500 dark:text-slate-400">
           <span id="last-updated-label">Última leitura: agora</span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850 font-mono font-medium text-slate-700 dark:text-slate-300" id="records-count-badge">17 dias consolidados</span>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-850 font-mono font-medium text-slate-700 dark:text-slate-300" id="records-count-badge">17 dias consolidados</span>
         </div>
       </div>
     </section>
 
-    <!-- KPI Cards Grid -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Entrante</span>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-entrante" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">0</span>
-          <span class="text-xs text-slate-500">BDs</span>
+    <!-- KPI Cards Grid (Compactos) -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Entrante</span>
+        <div class="mt-0.5 flex items-baseline gap-1.5">
+          <span id="kpi-entrante" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 leading-tight">0</span>
+          <span class="text-[11px] text-slate-500">BDs</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-entrante-sub">Média: 0 BDs/dia</p>
+        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-entrante-sub">Média: 0 BDs/dia</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Produzido</span>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-produzido" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
-          <span class="text-xs text-slate-500">BDs</span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Produzido</span>
+        <div class="mt-0.5 flex items-baseline gap-1.5">
+          <span id="kpi-produzido" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 leading-tight">0</span>
+          <span class="text-[11px] text-slate-500">BDs</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-produzido-sub">Taxa de vazão: 0%</p>
+        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-produzido-sub">Taxa de vazão: 0%</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Estoque Real (Em Tela)</span>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-em-tela" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
-          <span class="text-xs text-slate-500">O&amp;M</span>
+      <div class="bg-white dark:bg-slate-900 border border-amber-500/30 rounded-xl px-3.5 py-2.5 shadow-sm">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Estoque Real (Em Tela)</span>
+        <div class="mt-0.5 flex items-baseline gap-1.5">
+          <span id="kpi-em-tela" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 leading-tight">0</span>
+          <span class="text-[11px] text-slate-500">O&amp;M</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-em-tela-sub">Último dia com registro</p>
+        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-em-tela-sub">Último dia</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-2xl p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Tramitado (Outro Gestor)</span>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-tramitado" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
-          <span class="text-xs text-slate-500">BDs</span>
+      <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-xl px-3.5 py-2.5 shadow-sm">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Tramitado (Outro Gestor)</span>
+        <div class="mt-0.5 flex items-baseline gap-1.5">
+          <span id="kpi-tramitado" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 leading-tight">0</span>
+          <span class="text-[11px] text-slate-500">BDs</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-tramitado-sub">% Tramitação: 0%</p>
+        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-tramitado-sub">% Tramitação: 0%</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estoque Total Atual</span>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="kpi-estoque-total" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
-          <span class="text-xs text-slate-500">BDs</span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 shadow-sm col-span-2 sm:col-span-1">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estoque Total Atual</span>
+        <div class="mt-0.5 flex items-baseline gap-1.5">
+          <span id="kpi-estoque-total" class="text-2xl font-extrabold text-slate-900 dark:text-white leading-tight">0</span>
+          <span class="text-[11px] text-slate-500">BDs</span>
         </div>
-        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-estoque-total-sub">Pico no período: 0</p>
+        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-estoque-total-sub">Pico: 0</p>
       </div>
     </section>
 
     <!-- ===================================================================== -->
-    <!-- SEÇÃO PRINCIPAL: OS DOIS GRÁFICOS (LAYOUT REFERÊNCIA IMAGEM 1)        -->
+    <!-- SEÇÃO PRINCIPAL: OS DOIS GRÁFICOS (ALTURA COMPACTA)                   -->
     <!-- ===================================================================== -->
-    <section class="space-y-5">
+    <section class="space-y-3">
       <!-- GRÁFICO 1: Fluxo Diário: Entrante x Produzido -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            Fluxo Diário: Entrante × Produzido <span class="font-normal text-slate-500 dark:text-slate-400">(Volume de Demanda e Entrega)</span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            Fluxo Diário: Entrante × Produzido <span class="font-normal text-xs text-slate-500 dark:text-slate-400">(Volume de Demanda e Entrega)</span>
           </h2>
-          <div class="flex items-center gap-4 text-xs sm:text-sm font-medium shrink-0">
-            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <span class="w-3 h-3 rounded-sm bg-blue-600"></span>Entrante
+          <div class="flex items-center gap-3 text-xs font-medium shrink-0">
+            <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>Entrante
             </span>
-            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Produzido
+            <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Produzido
             </span>
           </div>
         </div>
-        <div class="relative w-full h-72 sm:h-80">
+        <div class="relative w-full h-56 sm:h-60">
           <canvas id="fluxoDiarioChart"></canvas>
         </div>
       </div>
 
       <!-- GRÁFICO 2: Composição do Estoque: Estoque Em Tela x Tramitado -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-            Composição do Estoque: <span class="font-normal text-slate-500 dark:text-slate-400">Estoque Em Tela (Gestor O&amp;M) × Tramitado (Outro Gestor)</span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+            Composição do Estoque: <span class="font-normal text-xs text-slate-500 dark:text-slate-400">Estoque Em Tela (Gestor O&amp;M) × Tramitado (Outro Gestor)</span>
           </h2>
-          <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium shrink-0">
-            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <span class="w-3 h-3 rounded-sm bg-amber-500"></span>Estoque Real (Em Tela - Gestor O&amp;M)
+          <div class="flex flex-wrap items-center gap-3 text-xs font-medium shrink-0">
+            <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Estoque Real (Em Tela - O&amp;M)
             </span>
-            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
-              <span class="w-3 h-3 rounded-sm bg-indigo-500"></span>Tramitado (Outro Gestor)
+            <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+              <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Tramitado (Outro Gestor)
             </span>
           </div>
         </div>
-        <div class="relative w-full h-80 sm:h-96">
+        <div class="relative w-full h-60 sm:h-64">
           <canvas id="composicaoEstoqueChart"></canvas>
         </div>
       </div>
     </section>
 
     <!-- Daily Summary Table Section -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Tabela Consolidada Diária (Base Planilha)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">Tabela Consolidada Diária (Base Planilha)</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
             Entrante, Produzido, Estoque Total, Estoque Real (Em Tela), Tramitado e % Tramitação.
           </p>
         </div>
-        <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer self-start sm:self-auto">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer self-start sm:self-auto">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span>Exportar Resumo (CSV)</span>
@@ -315,42 +315,42 @@
       <div class="overflow-x-auto">
         <table class="w-full text-center border-collapse">
           <thead>
-            <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3.5 px-4 text-center">Data</th>
-              <th class="py-3.5 px-4 text-center">Entrante</th>
-              <th class="py-3.5 px-4 text-center">Produzido</th>
-              <th class="py-3.5 px-4 text-center">Estoque Total</th>
-              <th class="py-3.5 px-4 text-center">Estoque Real (Em Tela)</th>
-              <th class="py-3.5 px-4 text-center">Tramitado</th>
-              <th class="py-3.5 px-4 text-center">% Tramitação</th>
+            <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="py-2.5 px-3 text-center">Data</th>
+              <th class="py-2.5 px-3 text-center">Entrante</th>
+              <th class="py-2.5 px-3 text-center">Produzido</th>
+              <th class="py-2.5 px-3 text-center">Estoque Total</th>
+              <th class="py-2.5 px-3 text-center">Estoque Real (Em Tela)</th>
+              <th class="py-2.5 px-3 text-center">Tramitado</th>
+              <th class="py-2.5 px-3 text-center">% Tramitação</th>
             </tr>
           </thead>
-          <tbody id="daily-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
-          <tfoot id="daily-summary-tfoot" class="bg-slate-100/80 dark:bg-slate-800/60 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-sm"></tfoot>
+          <tbody id="daily-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+          <tfoot id="daily-summary-tfoot" class="bg-slate-100/80 dark:bg-slate-800/60 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-xs sm:text-sm"></tfoot>
         </table>
       </div>
     </section>
 
     <!-- Cluster Summary Table Section -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800">
-        <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo por Cluster (Base Analítica de BDs)</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">Resumo por Cluster (Base Analítica de BDs)</h2>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400">
           Volume de chamados entrantes, produzidos e TMA médio por regional.
         </p>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-center border-collapse">
           <thead>
-            <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3.5 px-4 text-center">Cluster</th>
-              <th class="py-3.5 px-4 text-center">Entrante</th>
-              <th class="py-3.5 px-4 text-center">Produzido</th>
-              <th class="py-3.5 px-4 text-center">Taxa de Vazão</th>
-              <th class="py-3.5 px-4 text-center">TMA Médio</th>
+            <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <th class="py-2.5 px-3 text-center">Cluster</th>
+              <th class="py-2.5 px-3 text-center">Entrante</th>
+              <th class="py-2.5 px-3 text-center">Produzido</th>
+              <th class="py-2.5 px-3 text-center">Taxa de Vazão</th>
+              <th class="py-2.5 px-3 text-center">TMA Médio</th>
             </tr>
           </thead>
-          <tbody id="cluster-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          <tbody id="cluster-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
         </table>
       </div>
     </section>
@@ -359,7 +359,7 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÕES E DADOS CONSOLIDADOS PADRÃO (EXATOS DA PLANILHA ENVIADA)
+    // 1. CONFIGURAÇÕES E DADOS CONSOLIDADOS PADRÃO
     // =========================================================================
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pub?gid=2100908859&single=true&output=csv";
 
@@ -367,7 +367,6 @@
       Chart.register(ChartDataLabels);
     }
 
-    // Dados consolidados oficiais enviados (01/12 a 17/12)
     const DEFAULT_DAILY_SUMMARY = [
       { dia: 1,  entrante: 236, produzido: 168, estoque: 91,  estoqueReal: 72,  tramitado: 19,  pctTramitacao: "20,9%" },
       { dia: 2,  entrante: 251, produzido: 225, estoque: 159, estoqueReal: 61,  tramitado: 98,  pctTramitacao: "61,6%" },
@@ -419,7 +418,6 @@
     }
 
     function isWeekendDay(dia) {
-      // Em Dezembro/2026: 05/12 (Sáb), 06/12 (Dom), 12/12 (Sáb), 13/12 (Dom), 19/12, 20/12, 26/12, 27/12
       const d = new Date(2026, 11, dia);
       const dow = d.getDay();
       return dow === 0 || dow === 6;
@@ -432,7 +430,7 @@
       if (!badge || !dot || !label) return;
 
       label.textContent = text;
-      badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ";
+      badge.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium border ";
       dot.className = "w-1.5 h-1.5 rounded-full ";
 
       if (state === "online") {
@@ -463,14 +461,14 @@
         info: "bg-slate-800 text-white border-slate-700"
       };
       const toast = document.createElement("div");
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto px-3.5 py-2 rounded-lg shadow-xl border text-xs font-medium ${colors[type] || colors.info}`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => toast.remove(), 3500);
     }
 
     // =========================================================================
-    // 3. PARSER DA NOVA ESTRUTURA DA PLANILHA (BDs + TABELA CONSOLIDADA)
+    // 3. PARSER DA PLANILHA (BDs + TABELA CONSOLIDADA)
     // =========================================================================
     function parseCSVLine(line, delimiter = ",") {
       const result = [];
@@ -507,14 +505,12 @@
 
       const headers = parseCSVLine(headerLine, delimiter).map(h => h.toLowerCase().trim());
 
-      // Índices das colunas analíticas (BD ... Dia Encerramento)
       const idxBD = headers.findIndex(h => h === "bd");
       const idxCluster = headers.findIndex(h => h.includes("cluster"));
       const idxTempo = headers.findIndex(h => h.includes("tempo_prod") || h.includes("tempo"));
       const idxDiaAb = headers.findIndex(h => h.includes("dia abertura"));
       const idxDiaEnc = headers.findIndex(h => h.includes("dia encerramento"));
 
-      // Índices da tabela consolidada lateral (Data, Entrante, Produzido, Estoque, Estoque Real (Em Tela), Tramitado, % tramitação)
       const idxDataResumo = headers.findIndex((h, i) => i >= 9 && h === "data");
       const idxEntrante = headers.findIndex((h, i) => i >= 9 && h === "entrante");
       const idxProduzido = headers.findIndex((h, i) => i >= 9 && h === "produzido");
@@ -529,7 +525,6 @@
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delimiter);
 
-        // Lê BDs
         if (idxBD >= 0 && cols[idxBD] && /^\d+$/.test(cols[idxBD].trim())) {
           const tempoRaw = idxTempo >= 0 ? (cols[idxTempo] || "").replace(",", ".").trim() : "";
           bds.push({
@@ -541,7 +536,6 @@
           });
         }
 
-        // Lê tabela consolidada lateral
         if (idxDataResumo >= 0 && cols[idxDataResumo]) {
           const dia = parsePtBrInt(cols[idxDataResumo]);
           if (dia >= 1 && dia <= 31) {
@@ -554,7 +548,6 @@
               ? cols[idxPctTram].trim()
               : (estoque > 0 ? `${((tramitado / estoque) * 100).toFixed(1).replace(".", ",")}%` : "0,0%");
 
-            // Filtra dias futuros zerados (como 18..31 onde Entrante=0 e Produzido=0 e Estoque Real vazio)
             if (entrante > 0 || produzido > 0 || estoqueReal > 0) {
               dailySummary.push({
                 dia,
@@ -619,7 +612,7 @@
         if (synced.bds.length > 0) allBdRecords = synced.bds;
         populateFilterOptions();
         applyFilters();
-        updateConnectionStatus("online", `Google Sheets Online (${formatNumber(allBdRecords.length || allDailySummary.length)} reg.)`);
+        updateConnectionStatus("online", `Sheets Online (${formatNumber(allBdRecords.length || allDailySummary.length)} reg.)`);
         updateLastReadTimestamp();
         if (isManual) showToast("Planilha sincronizada com sucesso!", "success");
       } else {
@@ -661,7 +654,6 @@
         ? [...allDailySummary]
         : allDailySummary.filter(d => d.dia === parseInt(selDia, 10));
 
-      // Resumo por Cluster (a partir da base de BDs)
       const scopedBds = allBdRecords.filter(r => {
         if (selCluster !== "ALL" && r.cluster !== selCluster) return false;
         return true;
@@ -724,21 +716,21 @@
 
       tbody.innerHTML = filteredDailySummary.map(d => `
         <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition ${isWeekendDay(d.dia) ? 'bg-slate-100/40 dark:bg-slate-800/30' : ''}">
-          <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${String(d.dia).padStart(2, "0")}/12/2026</td>
-          <td class="py-3 px-4 font-medium text-blue-600 dark:text-blue-400">${formatNumber(d.entrante)}</td>
-          <td class="py-3 px-4 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(d.produzido)}</td>
-          <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-100">${formatNumber(d.estoque)}</td>
-          <td class="py-3 px-4">
-            <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+          <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-100">${String(d.dia).padStart(2, "0")}/12/2026</td>
+          <td class="py-2 px-3 font-medium text-blue-600 dark:text-blue-400">${formatNumber(d.entrante)}</td>
+          <td class="py-2 px-3 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(d.produzido)}</td>
+          <td class="py-2 px-3 font-bold text-slate-800 dark:text-slate-100">${formatNumber(d.estoque)}</td>
+          <td class="py-2 px-3">
+            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
               ${formatNumber(d.estoqueReal)}
             </span>
           </td>
-          <td class="py-3 px-4">
-            <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+          <td class="py-2 px-3">
+            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
               ${formatNumber(d.tramitado)}
             </span>
           </td>
-          <td class="py-3 px-4 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">${d.pctTramitacao}</td>
+          <td class="py-2 px-3 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">${d.pctTramitacao}</td>
         </tr>
       `).join("");
 
@@ -748,13 +740,13 @@
 
       tfoot.innerHTML = `
         <tr>
-          <td class="py-3.5 px-4 text-slate-900 dark:text-white">TOTAL / ÚLT. DIA</td>
-          <td class="py-3.5 px-4 text-blue-600 dark:text-blue-400">${formatNumber(totEntrante)}</td>
-          <td class="py-3.5 px-4 text-emerald-600 dark:text-emerald-400">${formatNumber(totProduzido)}</td>
-          <td class="py-3.5 px-4 text-slate-900 dark:text-white">${formatNumber(last.estoque)}</td>
-          <td class="py-3.5 px-4 text-amber-600 dark:text-amber-400">${formatNumber(last.estoqueReal)}</td>
-          <td class="py-3.5 px-4 text-indigo-600 dark:text-indigo-400">${formatNumber(last.tramitado)}</td>
-          <td class="py-3.5 px-4 font-mono">${last.pctTramitacao}</td>
+          <td class="py-2.5 px-3 text-slate-900 dark:text-white">TOTAL / ÚLT. DIA</td>
+          <td class="py-2.5 px-3 text-blue-600 dark:text-blue-400">${formatNumber(totEntrante)}</td>
+          <td class="py-2.5 px-3 text-emerald-600 dark:text-emerald-400">${formatNumber(totProduzido)}</td>
+          <td class="py-2.5 px-3 text-slate-900 dark:text-white">${formatNumber(last.estoque)}</td>
+          <td class="py-2.5 px-3 text-amber-600 dark:text-amber-400">${formatNumber(last.estoqueReal)}</td>
+          <td class="py-2.5 px-3 text-indigo-600 dark:text-indigo-400">${formatNumber(last.tramitado)}</td>
+          <td class="py-2.5 px-3 font-mono">${last.pctTramitacao}</td>
         </tr>
       `;
     }
@@ -762,22 +754,22 @@
     function renderClusterSummaryTable() {
       const tbody = document.getElementById("cluster-summary-tbody");
       if (clusterMetricsList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-slate-400">Sincronize com o Google Sheets para visualizar o detalhamento por cluster.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-5 px-3 text-slate-400">Sincronize com o Google Sheets para visualizar o detalhamento por cluster.</td></tr>`;
         return;
       }
       tbody.innerHTML = clusterMetricsList.map(c => `
         <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition">
-          <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${c.cluster}</td>
-          <td class="py-3 px-4 font-medium text-blue-600 dark:text-blue-400">${formatNumber(c.entrante)}</td>
-          <td class="py-3 px-4 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(c.produzido)}</td>
-          <td class="py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-400">${c.vazao}%</td>
-          <td class="py-3 px-4 text-xs font-mono text-slate-600 dark:text-slate-300">${formatMinutesToHours(c.tmaMin)} (${c.tmaMin}m)</td>
+          <td class="py-2 px-3 font-semibold text-slate-800 dark:text-slate-100">${c.cluster}</td>
+          <td class="py-2 px-3 font-medium text-blue-600 dark:text-blue-400">${formatNumber(c.entrante)}</td>
+          <td class="py-2 px-3 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(c.produzido)}</td>
+          <td class="py-2 px-3 font-semibold text-indigo-600 dark:text-indigo-400">${c.vazao}%</td>
+          <td class="py-2 px-3 text-xs font-mono text-slate-600 dark:text-slate-300">${formatMinutesToHours(c.tmaMin)} (${c.tmaMin}m)</td>
         </tr>
       `).join("");
     }
 
     // =========================================================================
-    // 5. PLUGIN DE SOMBREAMENTO DE FINAIS DE SEMANA + OS 2 GRÁFICOS (IMAGEM 1)
+    // 5. PLUGIN DE FINAIS DE SEMANA + OS 2 GRÁFICOS COMPACTOS
     // =========================================================================
     function createWeekendHighlightPlugin(daysArray, isDark) {
       return {
@@ -807,12 +799,10 @@
         isDark,
         text: isDark ? "#cbd5e1" : "#334155",
         grid: isDark ? "rgba(148, 163, 184, 0.12)" : "rgba(148, 163, 184, 0.22)",
-        labelStrong: isDark ? "#f8fafc" : "#0f172a",
-        labelMuted: isDark ? "#94a3b8" : "#475569"
+        labelStrong: isDark ? "#f8fafc" : "#0f172a"
       };
     }
 
-    // GRÁFICO 1: Fluxo Diário: Entrante × Produzido
     function renderFluxoDiarioChart() {
       const canvas = document.getElementById("fluxoDiarioChart");
       if (!canvas) return;
@@ -836,32 +826,32 @@
               label: "Entrante",
               data: entranteData,
               backgroundColor: "#2563eb",
-              borderRadius: { topLeft: 4, topRight: 4 },
+              borderRadius: { topLeft: 3, topRight: 3 },
               barPercentage: 0.85,
               categoryPercentage: 0.65,
               datalabels: {
                 display: true,
                 anchor: "end",
                 align: "top",
-                offset: 2,
+                offset: 1,
                 color: t.labelStrong,
-                font: { weight: "700", size: 11 }
+                font: { weight: "700", size: 10 }
               }
             },
             {
               label: "Produzido",
               data: produzidoData,
               backgroundColor: "#10b981",
-              borderRadius: { topLeft: 4, topRight: 4 },
+              borderRadius: { topLeft: 3, topRight: 3 },
               barPercentage: 0.85,
               categoryPercentage: 0.65,
               datalabels: {
                 display: true,
                 anchor: "end",
                 align: "top",
-                offset: 2,
+                offset: 1,
                 color: t.labelStrong,
-                font: { weight: "700", size: 11 }
+                font: { weight: "700", size: 10 }
               }
             }
           ]
@@ -870,32 +860,31 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
-          layout: { padding: { top: 22, right: 8, left: 4 } },
+          layout: { padding: { top: 18, right: 6, left: 2 } },
           plugins: {
             legend: { display: false },
             tooltip: {
               backgroundColor: "rgba(15, 23, 42, 0.95)",
-              padding: 10,
+              padding: 8,
               cornerRadius: 8
             }
           },
           scales: {
             x: {
               grid: { display: false },
-              ticks: { color: t.text, font: { weight: "600", size: 11 } }
+              ticks: { color: t.text, font: { weight: "600", size: 10 } }
             },
             y: {
               beginAtZero: true,
               suggestedMax: Math.ceil((maxVal * 1.18) / 50) * 50,
               grid: { color: t.grid },
-              ticks: { color: t.text, font: { size: 11 } }
+              ticks: { color: t.text, font: { size: 10 }, maxTicksLimit: 6 }
             }
           }
         }
       });
     }
 
-    // GRÁFICO 2: Composição do Estoque (Barras Empilhadas + Linha Tracejada + Total | %)
     function renderComposicaoEstoqueChart() {
       const canvas = document.getElementById("composicaoEstoqueChart");
       if (!canvas) return;
@@ -929,7 +918,7 @@
                 anchor: "center",
                 align: "center",
                 color: "#0f172a",
-                font: { weight: "700", size: 11 }
+                font: { weight: "700", size: 10 }
               }
             },
             {
@@ -937,7 +926,7 @@
               data: tramitadoData,
               backgroundColor: "#6366f1",
               stack: "estoque",
-              borderRadius: { topLeft: 4, topRight: 4 },
+              borderRadius: { topLeft: 3, topRight: 3 },
               barPercentage: 0.72,
               categoryPercentage: 0.78,
               order: 3,
@@ -946,7 +935,7 @@
                 anchor: "center",
                 align: "center",
                 color: "#ffffff",
-                font: { weight: "700", size: 11 }
+                font: { weight: "700", size: 10 }
               }
             },
             {
@@ -956,7 +945,7 @@
               borderColor: t.isDark ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.55)",
               borderWidth: 1.5,
               borderDash: [4, 4],
-              pointRadius: 2.5,
+              pointRadius: 2,
               pointBackgroundColor: t.isDark ? "#cbd5e1" : "#64748b",
               fill: false,
               tension: 0.15,
@@ -965,9 +954,9 @@
                 display: true,
                 anchor: "end",
                 align: "top",
-                offset: 5,
+                offset: 4,
                 color: t.labelStrong,
-                font: { weight: "700", size: 10 },
+                font: { weight: "700", size: 9.5 },
                 formatter: (val, context) => {
                   const row = filteredDailySummary[context.dataIndex];
                   if (!row) return val;
@@ -981,12 +970,12 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
-          layout: { padding: { top: 30, right: 12, left: 4 } },
+          layout: { padding: { top: 24, right: 8, left: 2 } },
           plugins: {
             legend: { display: false },
             tooltip: {
               backgroundColor: "rgba(15, 23, 42, 0.95)",
-              padding: 10,
+              padding: 8,
               cornerRadius: 8,
               callbacks: {
                 afterBody: (items) => {
@@ -1002,14 +991,14 @@
             x: {
               stacked: true,
               grid: { display: false },
-              ticks: { color: t.text, font: { weight: "600", size: 11 } }
+              ticks: { color: t.text, font: { weight: "600", size: 10 } }
             },
             y: {
               stacked: true,
               beginAtZero: true,
               suggestedMax: Math.ceil((maxTotal * 1.25) / 50) * 50,
               grid: { color: t.grid },
-              ticks: { color: t.text, font: { size: 11 } }
+              ticks: { color: t.text, font: { size: 10 }, maxTicksLimit: 6 }
             }
           }
         }
