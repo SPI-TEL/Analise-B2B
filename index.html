@@ -222,19 +222,19 @@
         <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-produzido-sub">Taxa de vazão: 0%</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-amber-500/30 rounded-xl px-3.5 py-2.5 shadow-sm">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Estoque Real (Em Tela)</span>
+      <div class="bg-white dark:bg-slate-900 border border-blue-500/30 rounded-xl px-3.5 py-2.5 shadow-sm">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-600 dark:text-blue-400">Estoque Real (Em Tela)</span>
         <div class="mt-0.5 flex items-baseline gap-1.5">
-          <span id="kpi-em-tela" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 leading-tight">0</span>
+          <span id="kpi-em-tela" class="text-2xl font-extrabold text-blue-600 dark:text-blue-400 leading-tight">0</span>
           <span class="text-[11px] text-slate-500">O&amp;M</span>
         </div>
         <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-em-tela-sub">Último dia</p>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-xl px-3.5 py-2.5 shadow-sm">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Tramitado (Outro Gestor)</span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-300/60 dark:border-slate-600/60 rounded-xl px-3.5 py-2.5 shadow-sm">
+        <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-300">Tramitado (Outro Gestor)</span>
         <div class="mt-0.5 flex items-baseline gap-1.5">
-          <span id="kpi-tramitado" class="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400 leading-tight">0</span>
+          <span id="kpi-tramitado" class="text-2xl font-extrabold text-slate-600 dark:text-slate-300 leading-tight">0</span>
           <span class="text-[11px] text-slate-500">BDs</span>
         </div>
         <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400" id="kpi-tramitado-sub">% Tramitação: 0%</p>
@@ -274,7 +274,7 @@
         </div>
       </div>
 
-      <!-- GRÁFICO 2: Composição do Estoque: Estoque Em Tela x Tramitado -->
+      <!-- GRÁFICO 2: Composição do Estoque: Estoque Em Tela (O&M Azul) x Tramitado (Cinza Claro) -->
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
           <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -282,10 +282,10 @@
           </h2>
           <div class="flex flex-wrap items-center gap-3 text-xs font-medium shrink-0">
             <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-              <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Estoque Real (Em Tela - O&amp;M)
+              <span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>Estoque Real (Em Tela - O&amp;M)
             </span>
             <span class="inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
-              <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>Tramitado (Outro Gestor)
+              <span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span>Tramitado (Outro Gestor)
             </span>
           </div>
         </div>
@@ -417,6 +417,15 @@
       return isNaN(n) ? 0 : Math.round(n);
     }
 
+    function getFormattedPct(row) {
+      const total = row.estoque || (row.estoqueReal + row.tramitado);
+      const raw = String(row.pctTramitacao || "").trim();
+      if (raw.includes("%")) return raw;
+      return total > 0
+        ? `${((row.tramitado / total) * 100).toFixed(1).replace(".", ",")}%`
+        : "0,0%";
+    }
+
     function isWeekendDay(dia) {
       const d = new Date(2026, 11, dia);
       const dow = d.getDay();
@@ -517,7 +526,7 @@
       const idxEstoque = headers.findIndex((h, i) => i >= 9 && h === "estoque");
       const idxEstoqueReal = headers.findIndex((h, i) => i >= 9 && h.includes("estoque real"));
       const idxTramitado = headers.findIndex((h, i) => i >= 9 && h === "tramitado");
-      const idxPctTram = headers.findIndex((h, i) => i >= 9 && h.includes("tramita"));
+      const idxPctTram = headers.findIndex((h, i) => i >= 9 && (h.includes("%") || h.includes("tramitação") || h.includes("tramitacao")));
 
       const bds = [];
       const dailySummary = [];
@@ -544,16 +553,18 @@
             const estoque = idxEstoque >= 0 ? parsePtBrInt(cols[idxEstoque]) : 0;
             const estoqueReal = idxEstoqueReal >= 0 ? parsePtBrInt(cols[idxEstoqueReal]) : 0;
             const tramitado = idxTramitado >= 0 ? parsePtBrInt(cols[idxTramitado]) : 0;
-            const pctTramitacao = idxPctTram >= 0 && cols[idxPctTram]
-              ? cols[idxPctTram].trim()
-              : (estoque > 0 ? `${((tramitado / estoque) * 100).toFixed(1).replace(".", ",")}%` : "0,0%");
+            const totalCalc = estoque || (estoqueReal + tramitado);
+            const rawPct = idxPctTram >= 0 && cols[idxPctTram] ? cols[idxPctTram].trim() : "";
+            const pctTramitacao = rawPct.includes("%")
+              ? rawPct
+              : (totalCalc > 0 ? `${((tramitado / totalCalc) * 100).toFixed(1).replace(".", ",")}%` : "0,0%");
 
             if (entrante > 0 || produzido > 0 || estoqueReal > 0) {
               dailySummary.push({
                 dia,
                 entrante,
                 produzido,
-                estoque,
+                estoque: totalCalc,
                 estoqueReal,
                 tramitado,
                 pctTramitacao
@@ -704,7 +715,7 @@
       document.getElementById("kpi-em-tela-sub").textContent = `Dia ${String(lastRow.dia).padStart(2, "0")}/12`;
 
       document.getElementById("kpi-tramitado").textContent = formatNumber(lastRow.tramitado);
-      document.getElementById("kpi-tramitado-sub").textContent = `% Tramitação: ${lastRow.pctTramitacao}`;
+      document.getElementById("kpi-tramitado-sub").textContent = `% Tramitação: ${getFormattedPct(lastRow)}`;
 
       document.getElementById("kpi-estoque-total").textContent = formatNumber(lastRow.estoque);
       document.getElementById("kpi-estoque-total-sub").textContent = `Pico: ${formatNumber(peakRow.estoque)} (${String(peakRow.dia).padStart(2, "0")}/12)`;
@@ -721,16 +732,16 @@
           <td class="py-2 px-3 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(d.produzido)}</td>
           <td class="py-2 px-3 font-bold text-slate-800 dark:text-slate-100">${formatNumber(d.estoque)}</td>
           <td class="py-2 px-3">
-            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-full text-xs font-bold bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30">
               ${formatNumber(d.estoqueReal)}
             </span>
           </td>
           <td class="py-2 px-3">
-            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2 py-0.5 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700 dark:bg-slate-700/60 dark:text-slate-200 border border-slate-300/80 dark:border-slate-600/80">
               ${formatNumber(d.tramitado)}
             </span>
           </td>
-          <td class="py-2 px-3 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">${d.pctTramitacao}</td>
+          <td class="py-2 px-3 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">${getFormattedPct(d)}</td>
         </tr>
       `).join("");
 
@@ -744,9 +755,9 @@
           <td class="py-2.5 px-3 text-blue-600 dark:text-blue-400">${formatNumber(totEntrante)}</td>
           <td class="py-2.5 px-3 text-emerald-600 dark:text-emerald-400">${formatNumber(totProduzido)}</td>
           <td class="py-2.5 px-3 text-slate-900 dark:text-white">${formatNumber(last.estoque)}</td>
-          <td class="py-2.5 px-3 text-amber-600 dark:text-amber-400">${formatNumber(last.estoqueReal)}</td>
-          <td class="py-2.5 px-3 text-indigo-600 dark:text-indigo-400">${formatNumber(last.tramitado)}</td>
-          <td class="py-2.5 px-3 font-mono">${last.pctTramitacao}</td>
+          <td class="py-2.5 px-3 text-blue-600 dark:text-blue-400">${formatNumber(last.estoqueReal)}</td>
+          <td class="py-2.5 px-3 text-slate-600 dark:text-slate-300">${formatNumber(last.tramitado)}</td>
+          <td class="py-2.5 px-3 font-mono">${getFormattedPct(last)}</td>
         </tr>
       `;
     }
@@ -908,7 +919,7 @@
             {
               label: "Estoque Real (Em Tela - Gestor O&M)",
               data: emTelaData,
-              backgroundColor: "#f59e0b",
+              backgroundColor: "#3b82f6", // Azul (O&M)
               stack: "estoque",
               barPercentage: 0.72,
               categoryPercentage: 0.78,
@@ -917,14 +928,14 @@
                 display: (c) => c.dataset.data[c.dataIndex] >= 18,
                 anchor: "center",
                 align: "center",
-                color: "#0f172a",
+                color: "#ffffff", // Branco para contraste no azul
                 font: { weight: "700", size: 10 }
               }
             },
             {
               label: "Tramitado (Outro Gestor)",
               data: tramitadoData,
-              backgroundColor: "#6366f1",
+              backgroundColor: "#cbd5e1", // Cinza claro neutro (Tramitado)
               stack: "estoque",
               borderRadius: { topLeft: 3, topRight: 3 },
               barPercentage: 0.72,
@@ -934,7 +945,7 @@
                 display: (c) => c.dataset.data[c.dataIndex] >= 15,
                 anchor: "center",
                 align: "center",
-                color: "#ffffff",
+                color: "#0f172a", // Escuro para contraste no cinza claro
                 font: { weight: "700", size: 10 }
               }
             },
@@ -960,7 +971,8 @@
                 formatter: (val, context) => {
                   const row = filteredDailySummary[context.dataIndex];
                   if (!row) return val;
-                  return `${row.estoque} | ${row.pctTramitacao}`;
+                  const total = row.estoque || (row.estoqueReal + row.tramitado);
+                  return `${total} | ${getFormattedPct(row)}`;
                 }
               }
             }
@@ -982,7 +994,7 @@
                   const idx = items[0]?.dataIndex;
                   const row = filteredDailySummary[idx];
                   if (!row) return "";
-                  return `\n% Tramitação: ${row.pctTramitacao}`;
+                  return `\n% Tramitação: ${getFormattedPct(row)}`;
                 }
               }
             }
@@ -1047,7 +1059,7 @@
         estoque: d.estoque,
         estoqueReal: d.estoqueReal,
         tramitado: d.tramitado,
-        pctTramitacao: d.pctTramitacao
+        pctTramitacao: getFormattedPct(d)
       }));
       const buffer = await wb.xlsx.writeBuffer();
       const link = document.createElement("a");
@@ -1105,7 +1117,7 @@
     function exportSummaryCSV() {
       const headers = ["Data", "Entrante", "Produzido", "Estoque", "Estoque_Real_Em_Tela", "Tramitado", "Pct_Tramitacao"];
       const rows = filteredDailySummary.map(d => [
-        `${String(d.dia).padStart(2, "0")}/12/2026`, d.entrante, d.produzido, d.estoque, d.estoqueReal, d.tramitado, d.pctTramitacao
+        `${String(d.dia).padStart(2, "0")}/12/2026`, d.entrante, d.produzido, d.estoque, d.estoqueReal, d.tramitado, getFormattedPct(d)
       ]);
       const csv = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
       const a = document.createElement("a");
