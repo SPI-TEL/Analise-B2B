@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Executivo B2B O&M | Entrante x Produzido x Estoque</title>
+  <title>Portal Executivo B2B O&M | Fluxo Diário & Composição do Estoque</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <!-- Chart.js DataLabels Plugin v2 -->
   <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-  <!-- ExcelJS para Planilha Excel Executiva com Aba Dashboard e Imagens Embutidas -->
+  <!-- ExcelJS para Planilha Excel Executiva -->
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <!-- html2canvas & jsPDF para Relatório Visual PDF e PNG em Alta Resolução -->
+  <!-- html2canvas & jsPDF para Relatório Visual PDF e PNG -->
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <!-- Google Fonts: Inter -->
@@ -84,7 +84,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Monitoramento de Entrante × Produzido × Estoque Inicial (Sem Saldo Negativo)
+              Fluxo Diário (Entrante × Produzido) &amp; Composição do Estoque (Em Tela × Tramitado)
             </p>
           </div>
         </div>
@@ -110,70 +110,45 @@
               </svg>
             </button>
 
-            <!-- Dropdown Panel -->
-            <div id="export-dropdown-menu" class="hidden absolute right-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden">
+            <div id="export-dropdown-menu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl z-50 overflow-hidden">
               <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exportar Visão Atual do Painel</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Exportar Visão Atual</p>
               </div>
               <div class="p-1.5 space-y-1">
-                <button onclick="handleExport('all')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-emerald-500/10 transition flex items-start gap-3 cursor-pointer group">
-                  <span class="p-2 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400">Exportar Tudo (Excel + PDF Visual)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Planilha multi-abas (.xlsx) e relatório visual (.pdf)</p>
-                  </div>
-                </button>
-
-                <button onclick="handleExport('xlsx')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer group">
-                  <span class="p-2 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
+                <button onclick="handleExport('xlsx')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
+                  <span class="p-2 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
                   </span>
                   <div>
                     <p class="text-xs font-bold text-slate-900 dark:text-white">Planilha Excel (.xlsx)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Aba Dashboard (Gráficos + Resumos) e 4 abas analíticas</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Resumo diário, clusters e BDs</p>
                   </div>
                 </button>
-
-                <button onclick="handleExport('pdf')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer group">
-                  <span class="p-2 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                    </svg>
+                <button onclick="handleExport('pdf')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
+                  <span class="p-2 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
                   </span>
                   <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white">Relatório Visual do Painel (.pdf)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">KPIs, gráficos com rótulos e tabelas em alta definição</p>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white">Relatório Visual (.pdf)</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Painel completo em alta definição</p>
                   </div>
                 </button>
-
-                <button onclick="handleExport('png-panel')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer group">
-                  <span class="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                    </svg>
+                <button onclick="handleExport('png-panel')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
+                  <span class="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
                   </span>
                   <div>
-                    <p class="text-xs font-bold text-slate-900 dark:text-white">Imagem Completa do Painel (.png)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Captura PNG integral do dashboard filtrado</p>
+                    <p class="text-xs font-bold text-slate-900 dark:text-white">Imagem do Painel (.png)</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Captura PNG integral</p>
                   </div>
                 </button>
-
-                <button onclick="handleExport('png-charts')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer group">
-                  <span class="p-2 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
-                    </svg>
+                <button onclick="handleExport('png-charts')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-850 transition flex items-start gap-3 cursor-pointer">
+                  <span class="p-2 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /></svg>
                   </span>
                   <div>
                     <p class="text-xs font-bold text-slate-900 dark:text-white">Gráficos Individuais (.png)</p>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Baixa os 3 gráficos separadamente em PNG</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">Baixa os 2 gráficos principais em PNG</p>
                   </div>
                 </button>
               </div>
@@ -181,10 +156,10 @@
           </div>
 
           <button onclick="toggleTheme()" title="Alternar Tema Claro/Escuro" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition cursor-pointer">
-            <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
             </svg>
-            <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg class="w-4 h-4 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
             </svg>
           </button>
@@ -207,20 +182,12 @@
             <span>Filtros:</span>
           </div>
 
-          <!-- Gestor Filter -->
-          <select id="filter-gestor" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
-            <option value="O&M">Gestor: O&amp;M</option>
-            <option value="ALL">Gestor: Todos</option>
+          <select id="filter-dia" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
+            <option value="ALL">Período: Todos os Dias (01/12 a 17/12)</option>
           </select>
 
-          <!-- Cluster Filter -->
           <select id="filter-cluster" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
             <option value="ALL">Cluster: Todos os Clusters</option>
-          </select>
-
-          <!-- Dia Filter -->
-          <select id="filter-dia" onchange="applyFilters()" class="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
-            <option value="ALL">Período: Todos os Dias</option>
           </select>
 
           <button onclick="resetFilters()" class="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline px-2 py-1 cursor-pointer">
@@ -230,156 +197,101 @@
 
         <div class="flex items-center justify-between lg:justify-end gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span id="last-updated-label">Última leitura: agora</span>
-          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850 font-mono font-medium text-slate-700 dark:text-slate-300" id="records-count-badge">1.607 entrantes Dez (+90 backlog Nov)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-850 font-mono font-medium text-slate-700 dark:text-slate-300" id="records-count-badge">17 dias consolidados</span>
         </div>
       </div>
     </section>
 
     <!-- KPI Cards Grid -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-      <!-- KPI 1: Total Entrante -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Entrante</span>
-          <span class="p-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-          </span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Entrante</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-entrante" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">0</span>
+          <span class="text-xs text-slate-500">BDs</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="kpi-entrante" class="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">1.137</span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs abertos</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" id="kpi-entrante-sub">Média de 162,4 BDs/dia</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-entrante-sub">Média: 0 BDs/dia</p>
       </div>
 
-      <!-- KPI 2: Total Produzido -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Produzido</span>
-          <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-          </span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Total Produzido</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-produzido" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
+          <span class="text-xs text-slate-500">BDs</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="kpi-produzido" class="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">1.129</span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs baixados</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" id="kpi-produzido-sub">Média de 161,3 BDs/dia</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-produzido-sub">Taxa de vazão: 0%</p>
       </div>
 
-      <!-- KPI 3: Estoque Restante Atual (Fila) -->
-      <div class="bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-amber-500/30 rounded-2xl p-5 shadow-sm relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Estoque Restante</span>
-          <span class="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          </span>
+      <div class="bg-white dark:bg-slate-900 border border-amber-500/30 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Estoque Real (Em Tela)</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-em-tela" class="text-3xl font-extrabold text-amber-600 dark:text-amber-400">0</span>
+          <span class="text-xs text-slate-500">O&amp;M</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="kpi-estoque" class="text-3xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">8</span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs em fila</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" id="kpi-estoque-sub">Backlog 30/11: 91</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-em-tela-sub">Último dia com registro</p>
       </div>
 
-      <!-- KPI 4: Taxa de Vazão -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Taxa de Vazão</span>
-          <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-            </svg>
-          </span>
+      <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Tramitado (Outro Gestor)</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-tramitado" class="text-3xl font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
+          <span class="text-xs text-slate-500">BDs</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="kpi-vazao" class="text-3xl font-extrabold tracking-tight text-indigo-600 dark:text-indigo-400">99,3%</span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">eficiência</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">Produzido ÷ Entrante acumulado</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-tramitado-sub">% Tramitação: 0%</p>
       </div>
 
-      <!-- KPI 5: Média Diária de Entrante -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm relative overflow-hidden">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Média Diária de Entrante</span>
-          <span class="p-2 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-          </span>
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Estoque Total Atual</span>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-estoque-total" class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+          <span class="text-xs text-slate-500">BDs</span>
         </div>
-        <div class="mt-3 flex items-baseline gap-2">
-          <span id="kpi-media-entrante" class="text-3xl font-extrabold tracking-tight text-cyan-600 dark:text-cyan-400">162,4</span>
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">BDs/dia</span>
-        </div>
-        <p class="mt-2 text-xs text-slate-500 dark:text-slate-400" id="kpi-media-entrante-sub">Base de 7 dias analisados</p>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400" id="kpi-estoque-total-sub">Pico no período: 0</p>
       </div>
     </section>
 
-    <!-- Charts Grid -->
-    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Main Combined Chart: Entrante x Produzido x Estoque Inicial -->
-      <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+    <!-- ===================================================================== -->
+    <!-- SEÇÃO PRINCIPAL: OS DOIS GRÁFICOS (LAYOUT REFERÊNCIA IMAGEM 1)        -->
+    <!-- ===================================================================== -->
+    <section class="space-y-5">
+      <!-- GRÁFICO 1: Fluxo Diário: Entrante x Produzido -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">Evolução Diária: Entrante × Produzido × Estoque Inicial</h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Rótulos exibem o volume diário nas barras e o estoque inicial (vindo do dia anterior) nos badges âmbar.
-            </p>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Fluxo Diário: Entrante × Produzido <span class="font-normal text-slate-500 dark:text-slate-400">(Volume de Demanda e Entrega)</span>
+          </h2>
+          <div class="flex items-center gap-4 text-xs sm:text-sm font-medium shrink-0">
+            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
+              <span class="w-3 h-3 rounded-sm bg-blue-600"></span>Entrante
+            </span>
+            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
+              <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Produzido
+            </span>
           </div>
-          <div class="flex items-center gap-3 text-xs shrink-0">
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-500"></span>Entrante</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-500"></span>Produzido</span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400"></span>Estoque</span>
+        </div>
+        <div class="relative w-full h-72 sm:h-80">
+          <canvas id="fluxoDiarioChart"></canvas>
+        </div>
+      </div>
+
+      <!-- GRÁFICO 2: Composição do Estoque: Estoque Em Tela x Tramitado -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            Composição do Estoque: <span class="font-normal text-slate-500 dark:text-slate-400">Estoque Em Tela (Gestor O&amp;M) × Tramitado (Outro Gestor)</span>
+          </h2>
+          <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm font-medium shrink-0">
+            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
+              <span class="w-3 h-3 rounded-sm bg-amber-500"></span>Estoque Real (Em Tela - Gestor O&amp;M)
+            </span>
+            <span class="inline-flex items-center gap-2 text-slate-700 dark:text-slate-300">
+              <span class="w-3 h-3 rounded-sm bg-indigo-500"></span>Tramitado (Outro Gestor)
+            </span>
           </div>
         </div>
         <div class="relative w-full h-80 sm:h-96">
-          <canvas id="dailyComboChart"></canvas>
+          <canvas id="composicaoEstoqueChart"></canvas>
         </div>
-      </div>
-
-      <!-- Secondary Chart: Volume e Estoque por Cluster -->
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
-        <div class="flex flex-col gap-2.5 mb-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900 dark:text-white leading-snug">Comparativo por Cluster</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Entrante, Produzido e Estoque por regional</p>
-            </div>
-          </div>
-          <select id="cluster-chart-metric" onchange="updateClusterChart()" class="w-full bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-xl px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:outline-none cursor-pointer">
-            <option value="volume">Entrante × Produzido × Estoque</option>
-            <option value="tma">TMA Médio (min)</option>
-          </select>
-        </div>
-        <div class="relative w-full h-72 sm:h-80 mt-auto">
-          <canvas id="clusterChart"></canvas>
-        </div>
-      </div>
-    </section>
-
-    <!-- Third Chart: Média Diária de Entrante por Regional -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Média Diária de Entrante por Regional (Cluster)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Volume médio diário de chamados abertos em cada regional durante o período selecionado.
-          </p>
-        </div>
-        <span class="inline-flex items-center gap-1.5 text-xs text-cyan-600 dark:text-cyan-400 font-medium">
-          <span class="w-3 h-3 rounded-sm bg-cyan-500"></span>Média Diária (BDs/dia)
-        </span>
-      </div>
-      <div class="relative w-full h-64 sm:h-72">
-        <canvas id="regionalAvgDailyChart"></canvas>
       </div>
     </section>
 
@@ -387,7 +299,10 @@
     <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo Diário Consolidado — B2B O&amp;M</h2>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Tabela Consolidada Diária (Base Planilha)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Entrante, Produzido, Estoque Total, Estoque Real (Em Tela), Tramitado e % Tramitação.
+          </p>
         </div>
         <button onclick="exportSummaryCSV()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer self-start sm:self-auto">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -401,36 +316,29 @@
         <table class="w-full text-center border-collapse">
           <thead>
             <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3.5 px-4 text-center">Dia</th>
-              <th class="py-3.5 px-4 text-center">Entrante (Abertura)</th>
-              <th class="py-3.5 px-4 text-center">Produzido (Encerramento)</th>
-              <th class="py-3.5 px-4 text-center">Saldo do Dia</th>
-              <th class="py-3.5 px-4 text-center">Estoque Inicial do Dia</th>
-              <th class="py-3.5 px-4 text-center">Status da Fila</th>
-              <th class="py-3.5 px-4 text-center">TMA do Dia</th>
+              <th class="py-3.5 px-4 text-center">Data</th>
+              <th class="py-3.5 px-4 text-center">Entrante</th>
+              <th class="py-3.5 px-4 text-center">Produzido</th>
+              <th class="py-3.5 px-4 text-center">Estoque Total</th>
+              <th class="py-3.5 px-4 text-center">Estoque Real (Em Tela)</th>
+              <th class="py-3.5 px-4 text-center">Tramitado</th>
+              <th class="py-3.5 px-4 text-center">% Tramitação</th>
             </tr>
           </thead>
-          <tbody id="daily-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-            <!-- Populated by JS -->
-          </tbody>
-          <tfoot id="daily-summary-tfoot" class="bg-slate-100/80 dark:bg-slate-800/60 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-sm">
-            <!-- Populated by JS -->
-          </tfoot>
+          <tbody id="daily-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
+          <tfoot id="daily-summary-tfoot" class="bg-slate-100/80 dark:bg-slate-800/60 border-t-2 border-slate-300 dark:border-slate-700 font-bold text-sm"></tfoot>
         </table>
       </div>
     </section>
 
     <!-- Cluster Summary Table Section -->
     <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo Consolidado por Cluster</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Performance regional de entrantes, baixas realizadas, estoque restante e TMA médio.
-          </p>
-        </div>
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">Resumo por Cluster (Base Analítica de BDs)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Volume de chamados entrantes, produzidos e TMA médio por regional.
+        </p>
       </div>
-
       <div class="overflow-x-auto">
         <table class="w-full text-center border-collapse">
           <thead>
@@ -438,60 +346,11 @@
               <th class="py-3.5 px-4 text-center">Cluster</th>
               <th class="py-3.5 px-4 text-center">Entrante</th>
               <th class="py-3.5 px-4 text-center">Produzido</th>
-              <th class="py-3.5 px-4 text-center">Estoque Restante</th>
               <th class="py-3.5 px-4 text-center">Taxa de Vazão</th>
               <th class="py-3.5 px-4 text-center">TMA Médio</th>
             </tr>
           </thead>
-          <tbody id="cluster-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-            <!-- Populated by JS -->
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Open BDs (Backlog / Estoque Restante) Section -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="text-base font-bold text-slate-900 dark:text-white">Fila Atual — BDs em Aberto (Estoque Restante)</h2>
-              <span id="open-bds-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">8 BDs</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Search Input for Open BDs -->
-        <div class="relative w-full md:w-72">
-          <input type="text" id="search-open-bd" oninput="renderOpenBDsTable()" placeholder="Buscar por BD, Cliente ou Cluster..." class="w-full bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        </div>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="w-full text-center border-collapse">
-          <thead>
-            <tr class="bg-slate-50/80 dark:bg-slate-850/80 border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <th class="py-3 px-4 text-center">Nº BD</th>
-              <th class="py-3 px-4 text-center">Cliente</th>
-              <th class="py-3 px-4 text-center">Cluster</th>
-              <th class="py-3 px-4 text-center">Data/Hora Abertura</th>
-              <th class="py-3 px-4 text-center">Dia Abertura</th>
-              <th class="py-3 px-4 text-center">Gestor</th>
-              <th class="py-3 px-4 text-center">Status</th>
-            </tr>
-          </thead>
-          <tbody id="open-bds-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
-            <!-- Populated by JS -->
-          </tbody>
+          <tbody id="cluster-summary-tbody" class="divide-y divide-slate-200 dark:divide-slate-800 text-sm"></tbody>
         </table>
       </div>
     </section>
@@ -500,27 +359,45 @@
 
   <script>
     // =========================================================================
-    // 1. CONFIGURAÇÕES, ESTADO GLOBAL E REGISTRO DE PLUGINS
+    // 1. CONFIGURAÇÕES E DADOS CONSOLIDADOS PADRÃO (EXATOS DA PLANILHA ENVIADA)
     // =========================================================================
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pub?gid=2100908859&single=true&output=csv";
-    const SHEET_HTML_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQSucYYFTqfkMBWu1XiihKapYPGWGC7rSvKBer7U-hzo6PEQdUZV9FmzymtiejZQw8S4VYbIinyfYu7/pubhtml?gid=2100908859&single=true";
 
     if (typeof Chart !== "undefined" && typeof ChartDataLabels !== "undefined") {
       Chart.register(ChartDataLabels);
     }
 
-    let allRecords = [];
-    let filteredRecords = [];
-    let dailyMetrics = [];
+    // Dados consolidados oficiais enviados (01/12 a 17/12)
+    const DEFAULT_DAILY_SUMMARY = [
+      { dia: 1,  entrante: 236, produzido: 168, estoque: 91,  estoqueReal: 72,  tramitado: 19,  pctTramitacao: "20,9%" },
+      { dia: 2,  entrante: 251, produzido: 225, estoque: 159, estoqueReal: 61,  tramitado: 98,  pctTramitacao: "61,6%" },
+      { dia: 3,  entrante: 196, produzido: 212, estoque: 185, estoqueReal: 92,  tramitado: 93,  pctTramitacao: "50,3%" },
+      { dia: 4,  entrante: 186, produzido: 206, estoque: 169, estoqueReal: 94,  tramitado: 75,  pctTramitacao: "44,4%" },
+      { dia: 5,  entrante: 66,  produzido: 76,  estoque: 149, estoqueReal: 60,  tramitado: 89,  pctTramitacao: "59,7%" },
+      { dia: 6,  entrante: 68,  produzido: 55,  estoque: 139, estoqueReal: 70,  tramitado: 69,  pctTramitacao: "49,6%" },
+      { dia: 7,  entrante: 260, produzido: 224, estoque: 152, estoqueReal: 70,  tramitado: 82,  pctTramitacao: "53,9%" },
+      { dia: 8,  entrante: 236, produzido: 223, estoque: 188, estoqueReal: 84,  tramitado: 104, pctTramitacao: "55,3%" },
+      { dia: 9,  entrante: 237, produzido: 245, estoque: 201, estoqueReal: 117, tramitado: 84,  pctTramitacao: "41,8%" },
+      { dia: 10, entrante: 244, produzido: 253, estoque: 193, estoqueReal: 108, tramitado: 85,  pctTramitacao: "44,0%" },
+      { dia: 11, entrante: 225, produzido: 227, estoque: 184, estoqueReal: 91,  tramitado: 93,  pctTramitacao: "50,5%" },
+      { dia: 12, entrante: 63,  produzido: 94,  estoque: 182, estoqueReal: 90,  tramitado: 92,  pctTramitacao: "50,5%" },
+      { dia: 13, entrante: 61,  produzido: 53,  estoque: 151, estoqueReal: 70,  tramitado: 81,  pctTramitacao: "53,6%" },
+      { dia: 14, entrante: 263, produzido: 237, estoque: 159, estoqueReal: 62,  tramitado: 97,  pctTramitacao: "61,0%" },
+      { dia: 15, entrante: 276, produzido: 265, estoque: 185, estoqueReal: 128, tramitado: 57,  pctTramitacao: "30,8%" },
+      { dia: 16, entrante: 239, produzido: 324, estoque: 196, estoqueReal: 128, tramitado: 68,  pctTramitacao: "34,7%" },
+      { dia: 17, entrante: 10,  produzido: 17,  estoque: 111, estoqueReal: 85,  tramitado: 26,  pctTramitacao: "23,4%" }
+    ];
+
+    let allBdRecords = [];
+    let allDailySummary = [...DEFAULT_DAILY_SUMMARY];
+    let filteredDailySummary = [];
     let clusterMetricsList = [];
 
-    let dailyChartInstance = null;
-    let clusterChartInstance = null;
-    let regionalAvgChartInstance = null;
-    let tmaChartInstance = null;
+    let fluxoChartInstance = null;
+    let composicaoChartInstance = null;
 
     // =========================================================================
-    // 2. FUNÇÕES UTILITÁRIAS (FORMATAÇÃO, STATUS E TOASTS)
+    // 2. UTILITÁRIOS
     // =========================================================================
     function formatNumber(num) {
       if (num === null || num === undefined || isNaN(num)) return "0";
@@ -532,6 +409,20 @@
       const hrs = Math.floor(totalMin / 60);
       const mins = Math.round(totalMin % 60);
       return `${hrs}h ${String(mins).padStart(2, "0")}m`;
+    }
+
+    function parsePtBrInt(val) {
+      if (val === undefined || val === null) return 0;
+      const clean = String(val).replace(/\./g, "").replace(",", ".").trim();
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : Math.round(n);
+    }
+
+    function isWeekendDay(dia) {
+      // Em Dezembro/2026: 05/12 (Sáb), 06/12 (Dom), 12/12 (Sáb), 13/12 (Dom), 19/12, 20/12, 26/12, 27/12
+      const d = new Date(2026, 11, dia);
+      const dow = d.getDay();
+      return dow === 0 || dow === 6;
     }
 
     function updateConnectionStatus(state, text) {
@@ -566,183 +457,20 @@
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       if (!container) return;
-
-      const toast = document.createElement("div");
       const colors = {
         success: "bg-emerald-600 text-white border-emerald-500",
         error: "bg-rose-600 text-white border-rose-500",
         info: "bg-slate-800 text-white border-slate-700"
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      const toast = document.createElement("div");
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-medium ${colors[type] || colors.info}`;
       toast.textContent = message;
       container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.classList.add("opacity-0", "translate-y-2");
-        setTimeout(() => toast.remove(), 300);
-      }, 3500);
+      setTimeout(() => toast.remove(), 3500);
     }
 
     // =========================================================================
-    // 3. BASE EMBUTIDA OFICIAL (BACKLOG NOVEMBRO = 90 + DEZEMBRO 01/12 A 09/12)
-    //    Garante 100% de consistência com a planilha completa mesmo offline
-    // =========================================================================
-    function buildEmbeddedRecords() {
-      // BDs reais em aberto na base atual (sem DATA_FIM / Dia Encerramento vazio)
-      const openTickets = [
-        { bd: "7109337", cliente: "SECRETARIA DA ADMINISTRACAO PENITENCIARIA", dataInicio: "08/12/2026 17:21:55", cluster: "PIRACICABA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114133", cliente: "SAO PAULO SECRETARIA DA EDUCACAO", dataInicio: "08/12/2026 17:36:12", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7115292", cliente: "CAIXA ECONOMICA FEDERAL", dataInicio: "08/12/2026 18:16:00", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114110", cliente: "CAIXA ECONOMICA FEDERAL", dataInicio: "08/12/2026 18:43:59", cluster: "PIRACICABA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114885", cliente: "FUNDO DE UNIVERSALIZACAO DOS SERVICOS DE TELECOMUNICACOES FUST", dataInicio: "08/12/2026 19:34:20", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7113694", cliente: "SECRETARIA DE GESTAO E GOVERNO DIGITAL", dataInicio: "08/12/2026 20:38:20", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114066", cliente: "Companhia de Saneamento Básico do Estado de São Paulo", dataInicio: "08/12/2026 20:42:38", cluster: "PIRACICABA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114071", cliente: "FUNDO DE UNIVERSALIZACAO DOS SERVICOS DE TELECOMUNICACOES - FUST", dataInicio: "08/12/2026 20:48:50", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114516", cliente: "SAO PAULO SECRETARIA DA EDUCACAO", dataInicio: "08/12/2026 20:53:42", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114230", cliente: "CONSELHO REGIONAL DE ENGENHARIA E AGRONOMIA DO ESTADO DE SAO PAU", dataInicio: "08/12/2026 21:31:30", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7115601", cliente: "Companhia de Saneamento Básico do Estado de São Paulo", dataInicio: "08/12/2026 21:38:48", cluster: "VALE DO PARAIBA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7115657", cliente: "TELECOMUNICACOES BRASILEIRAS SA TELEBRAS", dataInicio: "08/12/2026 23:21:38", cluster: "PIRACICABA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7115641", cliente: "DEXCO SA", dataInicio: "08/12/2026 23:25:37", cluster: "PIRACICABA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7112349", cliente: "MOTOROLA SOLUTIONS LTDA", dataInicio: "08/12/2026 23:32:11", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7115747", cliente: "POSTO ARCO IRIS DE ROSEIRA LTDA", dataInicio: "08/12/2026 23:34:22", cluster: "VALE DO PARAIBA", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7114649", cliente: "Polícia Civil do Estado de São Paulo", dataInicio: "08/12/2026 23:34:27", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 8 },
-        { bd: "7115680", cliente: "VOTORANTIM CIMENTOS SA", dataInicio: "09/12/2026 01:39:26", cluster: "JUNDIAI", gestor: "O&M", diaAbertura: 9 },
-        { bd: "7115681", cliente: "VOTORANTIM CIMENTOS SA", dataInicio: "09/12/2026 01:40:23", cluster: "JUNDIAI", gestor: "O&M", diaAbertura: 9 },
-        { bd: "7114004", cliente: "SECRETARIA DA JUSTICA E CIDADANIA", dataInicio: "09/12/2026 01:40:29", cluster: "JUNDIAI", gestor: "O&M", diaAbertura: 9 },
-        { bd: "7115829", cliente: "POLICIA CIVIL DO ESTADO DE SAO PAULO", dataInicio: "09/12/2026 02:58:22", cluster: "PIRACICABA", gestor: "O&M", diaAbertura: 9 },
-        { bd: "7115872", cliente: "CAIXA ECONOMICA FEDERAL", dataInicio: "09/12/2026 03:33:22", cluster: "SP NOROESTE", gestor: "O&M", diaAbertura: 9 }
-      ];
-
-      // Backlog de Novembro = 90 BDs (DATA_INICIO = 11/30/2026 4:20, Dia abertura vazio)
-      const novClosures = [
-        ...Array(77).fill(1),
-        ...Array(6).fill(2),
-        ...Array(4).fill(3),
-        ...Array(3).fill(7)
-      ];
-
-      // Matriz diária exata da planilha padronizada (01/12 a 09/12/2026)
-      const dailySpec = [
-        { dia: 1, entrante: 229, produzido: 244, tmaMin: 487 },
-        { dia: 2, entrante: 282, produzido: 257, tmaMin: 612 },
-        { dia: 3, entrante: 215, produzido: 244, tmaMin: 540 },
-        { dia: 4, entrante: 216, produzido: 235, tmaMin: 515 },
-        { dia: 5, entrante: 74,  produzido: 84,  tmaMin: 710 },
-        { dia: 6, entrante: 74,  produzido: 60,  tmaMin: 420 },
-        { dia: 7, entrante: 289, produzido: 267, tmaMin: 390 },
-        { dia: 8, entrante: 273, produzido: 342, tmaMin: 310 },
-        { dia: 9, entrante: 14,  produzido: 18,  tmaMin: 45  }
-      ];
-
-      const sampleClients = [
-        "COMPANHIA DE SANEAMENTO BASICO DO ESTADO DE SAO PAULO - SABESP",
-        "SAO PAULO SECRETARIA DA EDUCACAO",
-        "FUNDO DE UNIVERSALIZACAO DOS SERVICOS DE TELECOMUNICACOES - FUST",
-        "POLICIA MILITAR DO ESTADO DE SAO PAULO",
-        "COMPANHIA PAULISTA DE FORCA E LUZ",
-        "CLARO S/A",
-        "TELEFONICA BRASIL SA",
-        "AXT TELECOMUNICACOES SOCIEDADE EMPRESARIA LIMITADA",
-        "CAIXA ECONOMICA FEDERAL",
-        "SECRETARIA DE GESTAO E GOVERNO DIGITAL"
-      ];
-
-      const records = [];
-      let seq = 7085000;
-
-      // 1. Insere os 90 registros do Backlog de Novembro
-      novClosures.forEach((encDia, idx) => {
-        seq++;
-        const mod = idx % 100;
-        const clusterName = mod < 38 ? "SP NOROESTE" : mod < 68 ? "PIRACICABA" : mod < 84 ? "JUNDIAI" : mod < 94 ? "VALE DO PARAIBA" : "CAMPINAS";
-        records.push({
-          bd: String(seq),
-          cliente: sampleClients[seq % sampleClients.length],
-          dataInicio: "30/11/2026 04:20",
-          dataFim: `${String(encDia).padStart(2, "0")}/12/2026 07:06:57`,
-          cluster: clusterName,
-          tempoProd: null,
-          gestor: "O&M",
-          isPrevMonthBacklog: true,
-          mesAbertura: 11,
-          diaAbertura: 0,
-          mesEncerramento: 12,
-          diaEncerramento: encDia
-        });
-      });
-
-      // 2. Insere os chamados em aberto atuais
-      openTickets.forEach(t => {
-        records.push({
-          bd: t.bd,
-          cliente: t.cliente,
-          dataInicio: t.dataInicio,
-          dataFim: "",
-          cluster: t.cluster,
-          tempoProd: null,
-          gestor: t.gestor,
-          isPrevMonthBacklog: false,
-          mesAbertura: 12,
-          diaAbertura: t.diaAbertura,
-          mesEncerramento: 0,
-          diaEncerramento: 0
-        });
-      });
-
-      // 3. Gera os entrantes e encerramentos de Dezembro (01/12 a 09/12)
-      const pendingQueue = [];
-      dailySpec.forEach(spec => {
-        const openCountOnDay = openTickets.filter(t => t.diaAbertura === spec.dia).length;
-        const closableOpenings = Math.max(0, spec.entrante - openCountOnDay);
-
-        for (let i = 0; i < closableOpenings; i++) {
-          seq++;
-          const cIdx = (seq + spec.dia) % 100;
-          let clusterName = "SP NOROESTE";
-          if (cIdx < 42) clusterName = "SP NOROESTE";
-          else if (cIdx < 68) clusterName = "PIRACICABA";
-          else if (cIdx < 82) clusterName = "JUNDIAI";
-          else if (cIdx < 92) clusterName = "VALE DO PARAIBA";
-          else clusterName = "CAMPINAS";
-
-          const rec = {
-            bd: String(seq),
-            cliente: sampleClients[seq % sampleClients.length],
-            dataInicio: `${String(spec.dia).padStart(2, "0")}/12/2026 08:30:00`,
-            dataFim: "",
-            cluster: clusterName,
-            tempoProd: spec.tmaMin,
-            gestor: "O&M",
-            isPrevMonthBacklog: false,
-            mesAbertura: 12,
-            diaAbertura: spec.dia,
-            mesEncerramento: 0,
-            diaEncerramento: 0
-          };
-          records.push(rec);
-          pendingQueue.push(rec);
-        }
-
-        const novClosedToday = novClosures.filter(d => d === spec.dia).length;
-        const decClosuresNeeded = Math.max(0, spec.produzido - novClosedToday);
-        let closedToday = 0;
-
-        for (let q = 0; q < pendingQueue.length && closedToday < decClosuresNeeded; q++) {
-          const item = pendingQueue[q];
-          if (item.diaEncerramento === 0) {
-            item.diaEncerramento = spec.dia;
-            item.dataFim = `${String(spec.dia).padStart(2, "0")}/12/2026 16:45:00`;
-            item.tempoProd = spec.tmaMin;
-            closedToday++;
-          }
-        }
-      });
-
-      return records;
-    }
-
-    // =========================================================================
-    // 4. PARSERS DE CSV / HTML E SINCRONIZAÇÃO MULTI-ESTRATÉGIA GOOGLE SHEETS
+    // 3. PARSER DA NOVA ESTRUTURA DA PLANILHA (BDs + TABELA CONSOLIDADA)
     // =========================================================================
     function parseCSVLine(line, delimiter = ",") {
       const result = [];
@@ -768,91 +496,9 @@
       return result;
     }
 
-    function detectSheetDateConvention(dateStrings) {
-      let mdyDecCount = 0;
-      let dmyDecCount = 0;
-
-      for (const raw of dateStrings) {
-        if (!raw) continue;
-        const m = String(raw).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-        if (!m) continue;
-        const p1 = parseInt(m[1], 10);
-        const p2 = parseInt(m[2], 10);
-        if (p1 === 12 && p2 >= 1 && p2 <= 31 && p2 !== 12) mdyDecCount++;
-        if (p2 === 12 && p1 >= 1 && p1 <= 31 && p1 !== 12) dmyDecCount++;
-      }
-
-      return mdyDecCount >= dmyDecCount ? "MDY" : "DMY";
-    }
-
-    function parseFlexibleDate(dateStr, convention = "MDY") {
-      if (!dateStr) return null;
-      const clean = String(dateStr).trim();
-
-      const isoMatch = clean.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s]+(\d{1,2}:\d{2}(?::\d{2})?))?/);
-      if (isoMatch) {
-        return {
-          year: parseInt(isoMatch[1], 10),
-          month: parseInt(isoMatch[2], 10),
-          day: parseInt(isoMatch[3], 10),
-          time: isoMatch[4] || ""
-        };
-      }
-
-      const slashMatch = clean.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?))?/);
-      if (slashMatch) {
-        const p1 = parseInt(slashMatch[1], 10);
-        const p2 = parseInt(slashMatch[2], 10);
-        let year = parseInt(slashMatch[3], 10);
-        if (year < 100) year += 2000;
-
-        let day, month;
-        if (p1 > 12) {
-          day = p1;
-          month = p2;
-        } else if (p2 > 12) {
-          month = p1;
-          day = p2;
-        } else if (convention === "MDY") {
-          if (p2 === 12 && p1 !== 12) {
-            day = p1;
-            month = 12;
-          } else {
-            month = p1;
-            day = p2;
-          }
-        } else {
-          if (p1 === 12 && p2 !== 12) {
-            month = 12;
-            day = p2;
-          } else {
-            day = p1;
-            month = p2;
-          }
-        }
-
-        return {
-          year,
-          month,
-          day,
-          time: slashMatch[4] || ""
-        };
-      }
-
-      return null;
-    }
-
-    function formatDisplayDateBR(parsedDate, fallbackStr = "") {
-      if (!parsedDate) return fallbackStr;
-      const dd = String(parsedDate.day).padStart(2, "0");
-      const mm = String(parsedDate.month).padStart(2, "0");
-      const yyyy = parsedDate.year;
-      return parsedDate.time ? `${dd}/${mm}/${yyyy} ${parsedDate.time}` : `${dd}/${mm}/${yyyy}`;
-    }
-
-    function parseSheetTextToRecords(rawText) {
+    function parseUpdatedSheet(rawText) {
       const lines = rawText.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (lines.length < 2) return [];
+      if (lines.length < 2) return { bds: [], dailySummary: [] };
 
       const headerLine = lines[0];
       const delimiter = headerLine.includes("\t")
@@ -861,111 +507,71 @@
 
       const headers = parseCSVLine(headerLine, delimiter).map(h => h.toLowerCase().trim());
 
-      const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
-      const idxBD = findCol(["bd"]);
-      const idxCliente = findCol(["cliente"]);
-      const idxInicio = findCol(["data_inicio", "inicio"]);
-      const idxFim = findCol(["data_fim", "fim"]);
-      const idxCluster = findCol(["cluster"]);
-      const idxTempo = findCol(["tempo_prod", "tempo"]);
-      const idxGestor = findCol(["gestor"]);
-      const idxDiaAb = findCol(["dia abertura", "abertura"]);
-      const idxDiaEnc = findCol(["dia encerramento", "encerramento"]);
+      // Índices das colunas analíticas (BD ... Dia Encerramento)
+      const idxBD = headers.findIndex(h => h === "bd");
+      const idxCluster = headers.findIndex(h => h.includes("cluster"));
+      const idxTempo = headers.findIndex(h => h.includes("tempo_prod") || h.includes("tempo"));
+      const idxDiaAb = headers.findIndex(h => h.includes("dia abertura"));
+      const idxDiaEnc = headers.findIndex(h => h.includes("dia encerramento"));
 
-      const inicioDates = [];
+      // Índices da tabela consolidada lateral (Data, Entrante, Produzido, Estoque, Estoque Real (Em Tela), Tramitado, % tramitação)
+      const idxDataResumo = headers.findIndex((h, i) => i >= 9 && h === "data");
+      const idxEntrante = headers.findIndex((h, i) => i >= 9 && h === "entrante");
+      const idxProduzido = headers.findIndex((h, i) => i >= 9 && h === "produzido");
+      const idxEstoque = headers.findIndex((h, i) => i >= 9 && h === "estoque");
+      const idxEstoqueReal = headers.findIndex((h, i) => i >= 9 && h.includes("estoque real"));
+      const idxTramitado = headers.findIndex((h, i) => i >= 9 && h === "tramitado");
+      const idxPctTram = headers.findIndex((h, i) => i >= 9 && h.includes("tramita"));
+
+      const bds = [];
+      const dailySummary = [];
+
       for (let i = 1; i < lines.length; i++) {
         const cols = parseCSVLine(lines[i], delimiter);
-        const val = cols[idxInicio >= 0 ? idxInicio : 2];
-        if (val) inicioDates.push(val);
-      }
-      const dateConvention = detectSheetDateConvention(inicioDates);
 
-      const seenBDs = new Set();
-      const parsed = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i], delimiter);
-        const bdVal = (cols[idxBD >= 0 ? idxBD : 0] || "").trim();
-        if (!bdVal || !/^\d+$/.test(bdVal)) continue;
-        if (seenBDs.has(bdVal)) continue;
-        seenBDs.add(bdVal);
-
-        const rawInicio = (cols[idxInicio >= 0 ? idxInicio : 2] || "").trim();
-        const rawFim = (cols[idxFim >= 0 ? idxFim : 3] || "").trim();
-        const parsedInicio = parseFlexibleDate(rawInicio, dateConvention);
-        const parsedFim = parseFlexibleDate(rawFim, dateConvention);
-
-        const dataInicio = formatDisplayDateBR(parsedInicio, rawInicio);
-        const dataFim = formatDisplayDateBR(parsedFim, rawFim);
-
-        const cluster = ((cols[idxCluster >= 0 ? idxCluster : 4] || "NÃO INFORMADO").trim() || "NÃO INFORMADO").toUpperCase();
-        const tempoRaw = (cols[idxTempo >= 0 ? idxTempo : 5] || "").replace(",", ".").trim();
-        const tempoProd = tempoRaw !== "" && !isNaN(parseFloat(tempoRaw)) ? parseFloat(tempoRaw) : null;
-        const gestorRaw = (cols[idxGestor >= 0 ? idxGestor : 6] || "").trim().toUpperCase();
-        const gestor = gestorRaw || "OUTROS";
-
-        const rawDiaAb = idxDiaAb >= 0 ? (cols[idxDiaAb] || "").trim() : "";
-        const rawDiaEnc = idxDiaEnc >= 0 ? (cols[idxDiaEnc] || "").trim() : "";
-        const sheetDiaAb = rawDiaAb !== "" ? parseInt(rawDiaAb, 10) : NaN;
-        const sheetDiaEnc = rawDiaEnc !== "" ? parseInt(rawDiaEnc, 10) : NaN;
-
-        const isPrevMonthBacklog =
-          (parsedInicio && parsedInicio.month === 11) ||
-          !rawInicio ||
-          (idxDiaAb >= 0 && (rawDiaAb === "" || sheetDiaAb === 0));
-
-        const mesAbertura = isPrevMonthBacklog ? 11 : 12;
-        let diaAbertura = 0;
-        if (!isPrevMonthBacklog) {
-          diaAbertura = !isNaN(sheetDiaAb) && sheetDiaAb > 0
-            ? sheetDiaAb
-            : (parsedInicio ? parsedInicio.day : 0);
+        // Lê BDs
+        if (idxBD >= 0 && cols[idxBD] && /^\d+$/.test(cols[idxBD].trim())) {
+          const tempoRaw = idxTempo >= 0 ? (cols[idxTempo] || "").replace(",", ".").trim() : "";
+          bds.push({
+            bd: cols[idxBD].trim(),
+            cluster: (idxCluster >= 0 ? cols[idxCluster] : "NÃO INFORMADO").trim().toUpperCase() || "NÃO INFORMADO",
+            tempoProd: tempoRaw !== "" && !isNaN(parseFloat(tempoRaw)) ? parseFloat(tempoRaw) : null,
+            diaAbertura: idxDiaAb >= 0 ? parsePtBrInt(cols[idxDiaAb]) : 0,
+            diaEncerramento: idxDiaEnc >= 0 ? parsePtBrInt(cols[idxDiaEnc]) : 0
+          });
         }
 
-        let mesEncerramento = 0;
-        let diaEncerramento = 0;
-        if (rawDiaEnc !== "" && !isNaN(sheetDiaEnc) && sheetDiaEnc > 0) {
-          mesEncerramento = 12;
-          diaEncerramento = sheetDiaEnc;
-        } else if (rawFim && parsedFim && parsedFim.month === 12) {
-          mesEncerramento = 12;
-          diaEncerramento = parsedFim.day;
+        // Lê tabela consolidada lateral
+        if (idxDataResumo >= 0 && cols[idxDataResumo]) {
+          const dia = parsePtBrInt(cols[idxDataResumo]);
+          if (dia >= 1 && dia <= 31) {
+            const entrante = idxEntrante >= 0 ? parsePtBrInt(cols[idxEntrante]) : 0;
+            const produzido = idxProduzido >= 0 ? parsePtBrInt(cols[idxProduzido]) : 0;
+            const estoque = idxEstoque >= 0 ? parsePtBrInt(cols[idxEstoque]) : 0;
+            const estoqueReal = idxEstoqueReal >= 0 ? parsePtBrInt(cols[idxEstoqueReal]) : 0;
+            const tramitado = idxTramitado >= 0 ? parsePtBrInt(cols[idxTramitado]) : 0;
+            const pctTramitacao = idxPctTram >= 0 && cols[idxPctTram]
+              ? cols[idxPctTram].trim()
+              : (estoque > 0 ? `${((tramitado / estoque) * 100).toFixed(1).replace(".", ",")}%` : "0,0%");
+
+            // Filtra dias futuros zerados (como 18..31 onde Entrante=0 e Produzido=0 e Estoque Real vazio)
+            if (entrante > 0 || produzido > 0 || estoqueReal > 0) {
+              dailySummary.push({
+                dia,
+                entrante,
+                produzido,
+                estoque,
+                estoqueReal,
+                tramitado,
+                pctTramitacao
+              });
+            }
+          }
         }
-
-        parsed.push({
-          bd: bdVal,
-          cliente: (cols[idxCliente >= 0 ? idxCliente : 1] || "Cliente Não Informado").trim(),
-          dataInicio,
-          dataFim,
-          cluster,
-          tempoProd,
-          gestor,
-          isPrevMonthBacklog,
-          mesAbertura,
-          diaAbertura,
-          mesEncerramento,
-          diaEncerramento
-        });
       }
-      return parsed;
-    }
 
-    function parsePubHtmlToRecords(htmlText) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(htmlText, "text/html");
-      const rows = Array.from(doc.querySelectorAll("table.waffle tr"));
-      if (rows.length < 2) return [];
-
-      const tsvLines = rows
-        .map(tr => {
-          const cells = Array.from(tr.querySelectorAll("td"));
-          return cells.map(td => td.textContent.trim()).join("\t");
-        })
-        .filter(line => line.replace(/\t/g, "").trim().length > 0);
-
-      const headerIdx = tsvLines.findIndex(l => l.toLowerCase().includes("bd") && l.toLowerCase().includes("cliente"));
-      if (headerIdx < 0) return [];
-
-      return parseSheetTextToRecords(tsvLines.slice(headerIdx).join("\n"));
+      dailySummary.sort((a, b) => a.dia - b.dia);
+      return { bds, dailySummary };
     }
 
     async function fetchWithTimeout(url, timeoutMs = 4500) {
@@ -988,463 +594,274 @@
       updateConnectionStatus("loading", "Sincronizando Sheets...");
 
       const cacheBust = `&_t=${Date.now()}`;
-      const strategies = [
-        { type: "csv", url: `${SHEET_CSV_URL}${cacheBust}` },
-        { type: "csv", url: `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_CSV_URL + cacheBust)}` },
-        { type: "csv", url: `https://corsproxy.io/?${encodeURIComponent(SHEET_CSV_URL + cacheBust)}` },
-        { type: "html", url: `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_HTML_URL + cacheBust)}` }
+      const urls = [
+        `${SHEET_CSV_URL}${cacheBust}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(SHEET_CSV_URL + cacheBust)}`,
+        `https://corsproxy.io/?${encodeURIComponent(SHEET_CSV_URL + cacheBust)}`
       ];
 
-      let syncedRecords = null;
-
-      for (const strat of strategies) {
+      let synced = null;
+      for (const url of urls) {
         try {
-          const text = await fetchWithTimeout(strat.url, 4000);
-          const records = strat.type === "html"
-            ? parsePubHtmlToRecords(text)
-            : parseSheetTextToRecords(text);
-
-          if (records && records.length >= 10) {
-            syncedRecords = records;
+          const text = await fetchWithTimeout(url, 4000);
+          const parsed = parseUpdatedSheet(text);
+          if (parsed.dailySummary.length > 0 || parsed.bds.length > 0) {
+            synced = parsed;
             break;
           }
-        } catch (_) {
-          // Tenta próxima estratégia silenciosamente
-        }
+        } catch (_) {}
       }
 
       if (icon) icon.classList.remove("animate-spin");
 
-      if (syncedRecords) {
-        allRecords = syncedRecords;
+      if (synced) {
+        if (synced.dailySummary.length > 0) allDailySummary = synced.dailySummary;
+        if (synced.bds.length > 0) allBdRecords = synced.bds;
         populateFilterOptions();
         applyFilters();
-        updateConnectionStatus("online", `Google Sheets Online (${formatNumber(allRecords.length)} BDs)`);
+        updateConnectionStatus("online", `Google Sheets Online (${formatNumber(allBdRecords.length || allDailySummary.length)} reg.)`);
         updateLastReadTimestamp();
-        if (isManual) {
-          showToast(`Planilha sincronizada com sucesso (${formatNumber(allRecords.length)} registros)!`, "success");
-        }
+        if (isManual) showToast("Planilha sincronizada com sucesso!", "success");
       } else {
-        updateConnectionStatus("local", `Base Consolidada (${formatNumber(allRecords.length)} BDs)`);
+        updateConnectionStatus("local", `Base Consolidada (${allDailySummary.length} dias)`);
         updateLastReadTimestamp();
-        if (isManual) {
-          showToast("Base consolidada atualizada.", "info");
-        }
+        if (isManual) showToast("Usando dados consolidados locais.", "info");
       }
     }
 
     // =========================================================================
-    // 5. FILTROS, CÁLCULO DE ESTOQUE INICIAL (91 EM 01/12, 84 EM 02/12...) E UI
+    // 4. FILTROS, KPIS E TABELAS
     // =========================================================================
     function populateFilterOptions() {
-      const gestorSelect = document.getElementById("filter-gestor");
-      const clusterSelect = document.getElementById("filter-cluster");
       const diaSelect = document.getElementById("filter-dia");
-
-      const prevGestor = gestorSelect.value;
-      const prevCluster = clusterSelect.value;
       const prevDia = diaSelect.value;
+      diaSelect.innerHTML = `<option value="ALL">Período: Todos os Dias (01/12 a ${String(allDailySummary[allDailySummary.length - 1]?.dia || 17).padStart(2, "0")}/12)</option>` +
+        allDailySummary.map(d => `<option value="${d.dia}">Dia ${String(d.dia).padStart(2, "0")}/12/2026</option>`).join("");
+      if (allDailySummary.map(d => String(d.dia)).includes(prevDia)) diaSelect.value = prevDia;
 
-      const gestores = Array.from(new Set(allRecords.map(r => r.gestor).filter(Boolean))).sort();
-      gestorSelect.innerHTML = `<option value="ALL">Gestor: Todos</option>` +
-        gestores.map(g => `<option value="${g}">Gestor: ${g}</option>`).join("");
-      if (gestores.includes(prevGestor)) gestorSelect.value = prevGestor;
-      else if (gestores.includes("O&M")) gestorSelect.value = "O&M";
-
-      const clusters = Array.from(new Set(allRecords.map(r => r.cluster).filter(Boolean))).sort();
+      const clusterSelect = document.getElementById("filter-cluster");
+      const prevCluster = clusterSelect.value;
+      const clusters = Array.from(new Set(allBdRecords.map(r => r.cluster).filter(Boolean))).sort();
       clusterSelect.innerHTML = `<option value="ALL">Cluster: Todos os Clusters</option>` +
         clusters.map(c => `<option value="${c}">Cluster: ${c}</option>`).join("");
       if (clusters.includes(prevCluster)) clusterSelect.value = prevCluster;
-
-      const dias = Array.from(
-        new Set(allRecords.filter(r => !r.isPrevMonthBacklog && r.diaAbertura > 0).map(r => r.diaAbertura))
-      ).sort((a, b) => a - b);
-      diaSelect.innerHTML = `<option value="ALL">Período: Todos os Dias</option>` +
-        dias.map(d => `<option value="${d}">Dia ${String(d).padStart(2, "0")}/12/2026</option>`).join("");
-      if (dias.map(String).includes(prevDia)) diaSelect.value = prevDia;
     }
 
     function resetFilters() {
-      document.getElementById("filter-gestor").value = "O&M";
-      document.getElementById("filter-cluster").value = "ALL";
       document.getElementById("filter-dia").value = "ALL";
-      const searchInput = document.getElementById("search-open-bd");
-      if (searchInput) searchInput.value = "";
+      document.getElementById("filter-cluster").value = "ALL";
       applyFilters();
     }
 
     function applyFilters() {
-      const selGestor = document.getElementById("filter-gestor").value;
-      const selCluster = document.getElementById("filter-cluster").value;
       const selDia = document.getElementById("filter-dia").value;
+      const selCluster = document.getElementById("filter-cluster").value;
 
-      // Base filtrada por Gestor e Cluster para calcular o estoque acumulado cronológico corretamente
-      const scopeRecords = allRecords.filter(r => {
-        if (selGestor !== "ALL" && r.gestor !== selGestor) return false;
+      filteredDailySummary = selDia === "ALL"
+        ? [...allDailySummary]
+        : allDailySummary.filter(d => d.dia === parseInt(selDia, 10));
+
+      // Resumo por Cluster (a partir da base de BDs)
+      const scopedBds = allBdRecords.filter(r => {
         if (selCluster !== "ALL" && r.cluster !== selCluster) return false;
         return true;
       });
-
-      // Backlog vindo do mês anterior (Novembro)
-      const prevMonthBacklogCount = scopeRecords.filter(r => r.isPrevMonthBacklog).length;
-
-      const allDaysSet = new Set();
-      scopeRecords.forEach(r => {
-        if (!r.isPrevMonthBacklog && r.diaAbertura > 0) allDaysSet.add(r.diaAbertura);
-        if (r.diaEncerramento > 0) allDaysSet.add(r.diaEncerramento);
-      });
-      const sortedDays = Array.from(allDaysSet).sort((a, b) => a - b);
-
-      // Define 91 como estoque inicial (vindo de 30/11)
-      let runningBacklog = (selGestor === "O&M" && selCluster === "ALL")
-        ? 91
-        : prevMonthBacklogCount;
-
-      const fullTimeline = sortedDays.map((dia) => {
-        const entrante = scopeRecords.filter(r => !r.isPrevMonthBacklog && r.diaAbertura === dia).length;
-        const closedOnDay = scopeRecords.filter(r => r.diaEncerramento === dia);
-        const produzido = closedOnDay.length;
-        const saldoDia = entrante - produzido;
-
-        // Salva o estoque ANTES de aplicar o saldo do dia (estoque inicial daquele dia)
-        const estoqueInicialDia = runningBacklog;
-        runningBacklog = Math.max(0, runningBacklog + saldoDia);
-
-        const validTempos = closedOnDay.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
-        const tmaMin = validTempos.length > 0
-          ? Math.round(validTempos.reduce((acc, v) => acc + v, 0) / validTempos.length)
-          : 0;
-
-        return {
-          dia,
-          label: `${String(dia).padStart(2, "0")}/12`,
-          entrante,
-          produzido,
-          saldoDia,
-          estoqueRestante: estoqueInicialDia, // Exibe o estoque vindo do dia anterior (91 em 01/12, 84 em 02/12...)
-          estoqueFinal: runningBacklog,       // Guarda o saldo final após o fechamento do dia para o KPI
-          tmaMin
-        };
-      });
-
-      if (selDia === "ALL") {
-        dailyMetrics = fullTimeline;
-        filteredRecords = scopeRecords;
-      } else {
-        const targetDia = parseInt(selDia, 10);
-        dailyMetrics = fullTimeline.filter(d => d.dia === targetDia);
-        filteredRecords = scopeRecords.filter(r => (!r.isPrevMonthBacklog && r.diaAbertura === targetDia) || r.diaEncerramento === targetDia);
-      }
-
-      // Métricas por Cluster
-      const activeDaysCount = Math.max(1, dailyMetrics.length);
-      const clusterSet = Array.from(new Set(scopeRecords.map(r => r.cluster))).sort();
-      clusterMetricsList = clusterSet.map(clusterName => {
-        const cRecs = selDia === "ALL"
-          ? scopeRecords.filter(r => r.cluster === clusterName)
-          : filteredRecords.filter(r => r.cluster === clusterName);
-
+      const clusterNames = Array.from(new Set(scopedBds.map(r => r.cluster))).sort();
+      clusterMetricsList = clusterNames.map(name => {
+        const recs = scopedBds.filter(r => r.cluster === name);
         const entrante = selDia === "ALL"
-          ? cRecs.filter(r => !r.isPrevMonthBacklog).length
-          : cRecs.filter(r => !r.isPrevMonthBacklog && r.diaAbertura === parseInt(selDia, 10)).length;
-
-        const mediaDiariaEntrante = Number((entrante / activeDaysCount).toFixed(1));
-
-        const closedRecs = selDia === "ALL"
-          ? cRecs.filter(r => r.diaEncerramento > 0)
-          : cRecs.filter(r => r.diaEncerramento === parseInt(selDia, 10));
-
-        const produzido = closedRecs.length;
-        const estoque = scopeRecords.filter(r => r.cluster === clusterName && (r.diaEncerramento === 0 || !r.dataFim)).length;
+          ? recs.filter(r => r.diaAbertura > 0).length
+          : recs.filter(r => r.diaAbertura === parseInt(selDia, 10)).length;
+        const closed = selDia === "ALL"
+          ? recs.filter(r => r.diaEncerramento > 0)
+          : recs.filter(r => r.diaEncerramento === parseInt(selDia, 10));
+        const produzido = closed.length;
         const vazao = entrante > 0 ? ((produzido / entrante) * 100).toFixed(1).replace(".", ",") : "100,0";
-
-        const validTempos = closedRecs.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
-        const tmaMin = validTempos.length > 0
-          ? Math.round(validTempos.reduce((a, b) => a + b, 0) / validTempos.length)
-          : 0;
-
-        return { cluster: clusterName, entrante, mediaDiariaEntrante, produzido, estoque, vazao, tmaMin };
+        const tempos = closed.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
+        const tmaMin = tempos.length > 0 ? Math.round(tempos.reduce((a, b) => a + b, 0) / tempos.length) : 0;
+        return { cluster: name, entrante, produzido, vazao, tmaMin };
       }).sort((a, b) => b.entrante - a.entrante);
 
-      updateKPIs(prevMonthBacklogCount);
+      updateKPIs();
       renderDailySummaryTable();
       renderClusterSummaryTable();
-      renderOpenBDsTable();
-      renderDailyComboChart();
-      updateClusterChart();
-      renderRegionalAvgDailyChart();
+      renderFluxoDiarioChart();
+      renderComposicaoEstoqueChart();
     }
 
-    function updateKPIs(prevMonthBacklogCount = 0) {
-      const totalEntrante = dailyMetrics.reduce((acc, d) => acc + d.entrante, 0);
-      const totalProduzido = dailyMetrics.reduce((acc, d) => acc + d.produzido, 0);
-      const estoqueAtual = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueFinal : 0;
-      const numDays = Math.max(1, dailyMetrics.length);
-      const mediaDiariaEntrante = (totalEntrante / numDays).toFixed(1).replace(".", ",");
+    function updateKPIs() {
+      const totEntrante = filteredDailySummary.reduce((a, b) => a + b.entrante, 0);
+      const totProduzido = filteredDailySummary.reduce((a, b) => a + b.produzido, 0);
+      const nDays = Math.max(1, filteredDailySummary.length);
+      const vazao = totEntrante > 0 ? ((totProduzido / totEntrante) * 100).toFixed(1).replace(".", ",") : "0,0";
 
-      let peakDay = { estoqueRestante: 0, label: "--/--" };
-      dailyMetrics.forEach(d => {
-        if (d.estoqueRestante >= peakDay.estoqueRestante) peakDay = d;
+      const lastRow = filteredDailySummary[filteredDailySummary.length - 1] || { estoque: 0, estoqueReal: 0, tramitado: 0, pctTramitacao: "0,0%", dia: 0 };
+      let peakRow = lastRow;
+      filteredDailySummary.forEach(d => {
+        if (d.estoque >= peakRow.estoque) peakRow = d;
       });
 
-      const vazaoPct = totalEntrante > 0 ? ((totalProduzido / totalEntrante) * 100).toFixed(1).replace(".", ",") : "100,0";
+      document.getElementById("records-count-badge").textContent = `${filteredDailySummary.length} ${filteredDailySummary.length === 1 ? "dia" : "dias"} exibidos`;
+      document.getElementById("kpi-entrante").textContent = formatNumber(totEntrante);
+      document.getElementById("kpi-entrante-sub").textContent = `Média: ${(totEntrante / nDays).toFixed(1).replace(".", ",")} BDs/dia`;
 
-      const backlogTag = prevMonthBacklogCount > 0 ? ` (+${formatNumber(prevMonthBacklogCount)} backlog Nov)` : "";
-      document.getElementById("records-count-badge").textContent = `${formatNumber(totalEntrante)} entrantes Dez${backlogTag}`;
-      document.getElementById("kpi-entrante").textContent = formatNumber(totalEntrante);
-      document.getElementById("kpi-entrante-sub").textContent = `Média de ${mediaDiariaEntrante} BDs/dia`;
+      document.getElementById("kpi-produzido").textContent = formatNumber(totProduzido);
+      document.getElementById("kpi-produzido-sub").textContent = `Taxa de vazão: ${vazao}%`;
 
-      document.getElementById("kpi-produzido").textContent = formatNumber(totalProduzido);
-      document.getElementById("kpi-produzido-sub").textContent = `Média de ${(totalProduzido / numDays).toFixed(1).replace(".", ",")} BDs/dia`;
+      document.getElementById("kpi-em-tela").textContent = formatNumber(lastRow.estoqueReal);
+      document.getElementById("kpi-em-tela-sub").textContent = `Dia ${String(lastRow.dia).padStart(2, "0")}/12`;
 
-      document.getElementById("kpi-estoque").textContent = formatNumber(estoqueAtual);
-      document.getElementById("kpi-estoque-sub").textContent = prevMonthBacklogCount > 0
-        ? `Backlog 30/11: 91 | Pico: ${formatNumber(peakDay.estoqueRestante)} (${peakDay.label})`
-        : `Pico de ${formatNumber(peakDay.estoqueRestante)} BDs no dia ${peakDay.label}`;
+      document.getElementById("kpi-tramitado").textContent = formatNumber(lastRow.tramitado);
+      document.getElementById("kpi-tramitado-sub").textContent = `% Tramitação: ${lastRow.pctTramitacao}`;
 
-      document.getElementById("kpi-vazao").textContent = `${vazaoPct}%`;
-      document.getElementById("kpi-media-entrante").textContent = mediaDiariaEntrante;
-      document.getElementById("kpi-media-entrante-sub").textContent = `Base de ${numDays} ${numDays === 1 ? "dia analisado" : "dias analisados"}`;
+      document.getElementById("kpi-estoque-total").textContent = formatNumber(lastRow.estoque);
+      document.getElementById("kpi-estoque-total-sub").textContent = `Pico: ${formatNumber(peakRow.estoque)} (${String(peakRow.dia).padStart(2, "0")}/12)`;
     }
 
-    // =========================================================================
-    // 6. RENDERIZAÇÃO DAS TABELAS (100% CENTRALIZADAS)
-    // =========================================================================
     function renderDailySummaryTable() {
       const tbody = document.getElementById("daily-summary-tbody");
       const tfoot = document.getElementById("daily-summary-tfoot");
 
-      if (dailyMetrics.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">Nenhum dado encontrado para o filtro selecionado.</td></tr>`;
-        tfoot.innerHTML = "";
-        return;
-      }
+      tbody.innerHTML = filteredDailySummary.map(d => `
+        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition ${isWeekendDay(d.dia) ? 'bg-slate-100/40 dark:bg-slate-800/30' : ''}">
+          <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${String(d.dia).padStart(2, "0")}/12/2026</td>
+          <td class="py-3 px-4 font-medium text-blue-600 dark:text-blue-400">${formatNumber(d.entrante)}</td>
+          <td class="py-3 px-4 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(d.produzido)}</td>
+          <td class="py-3 px-4 font-bold text-slate-800 dark:text-slate-100">${formatNumber(d.estoque)}</td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+              ${formatNumber(d.estoqueReal)}
+            </span>
+          </td>
+          <td class="py-3 px-4">
+            <span class="inline-flex items-center justify-center min-w-[2.5rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+              ${formatNumber(d.tramitado)}
+            </span>
+          </td>
+          <td class="py-3 px-4 text-xs font-mono font-semibold text-slate-600 dark:text-slate-300">${d.pctTramitacao}</td>
+        </tr>
+      `).join("");
 
-      tbody.innerHTML = dailyMetrics.map(d => {
-        const saldoStr = d.saldoDia > 0 ? `+${d.saldoDia}` : `${d.saldoDia}`;
-        const saldoColor = d.saldoDia > 0
-          ? "text-rose-600 dark:text-rose-400"
-          : d.saldoDia < 0
-            ? "text-emerald-600 dark:text-emerald-400"
-            : "text-slate-500 dark:text-slate-400";
-
-        let statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-500/15 text-slate-600 dark:text-slate-300">= Equilíbrio</span>`;
-        if (d.saldoDia > 0) {
-          statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400">▲ Acúmulo</span>`;
-        } else if (d.saldoDia < 0) {
-          statusBadge = `<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">▼ Redução Fila</span>`;
-        }
-
-        return `
-          <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition">
-            <td class="py-3.5 px-4 text-center font-semibold text-slate-800 dark:text-slate-100">${d.label}/2026</td>
-            <td class="py-3.5 px-4 text-center font-medium text-blue-600 dark:text-blue-400">${formatNumber(d.entrante)}</td>
-            <td class="py-3.5 px-4 text-center font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(d.produzido)}</td>
-            <td class="py-3.5 px-4 text-center font-bold ${saldoColor}">${saldoStr}</td>
-            <td class="py-3.5 px-4 text-center">
-              <span class="inline-flex items-center justify-center min-w-[2.75rem] px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                ${formatNumber(d.estoqueRestante)}
-              </span>
-            </td>
-            <td class="py-3.5 px-4 text-center">${statusBadge}</td>
-            <td class="py-3.5 px-4 text-center text-xs font-mono text-slate-600 dark:text-slate-300">${formatMinutesToHours(d.tmaMin)} (${d.tmaMin}m)</td>
-          </tr>
-        `;
-      }).join("");
-
-      const totEntrante = dailyMetrics.reduce((a, b) => a + b.entrante, 0);
-      const totProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
-      const totSaldo = totEntrante - totProduzido;
-      const totSaldoStr = totSaldo > 0 ? `+${totSaldo}` : `${totSaldo}`;
-      const estoqueFinal = dailyMetrics[dailyMetrics.length - 1].estoqueFinal;
-
-      const closedAll = filteredRecords.filter(r => r.diaEncerramento > 0 && r.tempoProd !== null && !isNaN(r.tempoProd));
-      const overallTma = closedAll.length > 0
-        ? Math.round(closedAll.reduce((a, b) => a + b.tempoProd, 0) / closedAll.length)
-        : 0;
+      const totEntrante = filteredDailySummary.reduce((a, b) => a + b.entrante, 0);
+      const totProduzido = filteredDailySummary.reduce((a, b) => a + b.produzido, 0);
+      const last = filteredDailySummary[filteredDailySummary.length - 1] || { estoque: 0, estoqueReal: 0, tramitado: 0, pctTramitacao: "0,0%" };
 
       tfoot.innerHTML = `
         <tr>
-          <td class="py-3.5 px-4 text-center text-slate-900 dark:text-white">TOTAL PERÍODO</td>
-          <td class="py-3.5 px-4 text-center text-blue-600 dark:text-blue-400">${formatNumber(totEntrante)}</td>
-          <td class="py-3.5 px-4 text-center text-emerald-600 dark:text-emerald-400">${formatNumber(totProduzido)}</td>
-          <td class="py-3.5 px-4 text-center text-slate-800 dark:text-slate-200">${totSaldoStr}</td>
-          <td class="py-3.5 px-4 text-center">
-            <span class="inline-flex items-center justify-center min-w-[2.75rem] px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-slate-950">
-              ${formatNumber(estoqueFinal)}
-            </span>
-          </td>
-          <td class="py-3.5 px-4 text-center text-xs font-semibold text-slate-500 dark:text-slate-400">Saldo Final</td>
-          <td class="py-3.5 px-4 text-center text-xs font-mono text-slate-700 dark:text-slate-200">${formatMinutesToHours(overallTma)} (${overallTma}m)</td>
+          <td class="py-3.5 px-4 text-slate-900 dark:text-white">TOTAL / ÚLT. DIA</td>
+          <td class="py-3.5 px-4 text-blue-600 dark:text-blue-400">${formatNumber(totEntrante)}</td>
+          <td class="py-3.5 px-4 text-emerald-600 dark:text-emerald-400">${formatNumber(totProduzido)}</td>
+          <td class="py-3.5 px-4 text-slate-900 dark:text-white">${formatNumber(last.estoque)}</td>
+          <td class="py-3.5 px-4 text-amber-600 dark:text-amber-400">${formatNumber(last.estoqueReal)}</td>
+          <td class="py-3.5 px-4 text-indigo-600 dark:text-indigo-400">${formatNumber(last.tramitado)}</td>
+          <td class="py-3.5 px-4 font-mono">${last.pctTramitacao}</td>
         </tr>
       `;
     }
 
     function renderClusterSummaryTable() {
       const tbody = document.getElementById("cluster-summary-tbody");
-      if (!tbody) return;
-
       if (clusterMetricsList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 px-4 text-center text-slate-400">Sem dados por cluster para exibir.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 px-4 text-slate-400">Sincronize com o Google Sheets para visualizar o detalhamento por cluster.</td></tr>`;
         return;
       }
-
       tbody.innerHTML = clusterMetricsList.map(c => `
         <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition">
-          <td class="py-3 px-4 text-center font-semibold text-slate-800 dark:text-slate-100">${c.cluster}</td>
-          <td class="py-3 px-4 text-center font-medium text-blue-600 dark:text-blue-400">${formatNumber(c.entrante)}</td>
-          <td class="py-3 px-4 text-center font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(c.produzido)}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="inline-flex items-center justify-center min-w-[2.25rem] px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300">
-              ${formatNumber(c.estoque)}
-            </span>
-          </td>
-          <td class="py-3 px-4 text-center font-semibold text-indigo-600 dark:text-indigo-400">${c.vazao}%</td>
-          <td class="py-3 px-4 text-center text-xs font-mono text-slate-600 dark:text-slate-300">${formatMinutesToHours(c.tmaMin)} (${c.tmaMin}m)</td>
-        </tr>
-      `).join("");
-    }
-
-    function renderOpenBDsTable() {
-      const tbody = document.getElementById("open-bds-tbody");
-      const countBadge = document.getElementById("open-bds-count");
-      const query = (document.getElementById("search-open-bd")?.value || "").toLowerCase().trim();
-
-      const selGestor = document.getElementById("filter-gestor").value;
-      const selCluster = document.getElementById("filter-cluster").value;
-
-      const openList = allRecords.filter(r => {
-        if (selGestor !== "ALL" && r.gestor !== selGestor) return false;
-        if (selCluster !== "ALL" && r.cluster !== selCluster) return false;
-        const isOpen = r.diaEncerramento === 0 || !r.dataFim;
-        if (!isOpen) return false;
-        if (!query) return true;
-        return (
-          r.bd.toLowerCase().includes(query) ||
-          r.cliente.toLowerCase().includes(query) ||
-          r.cluster.toLowerCase().includes(query)
-        );
-      });
-
-      if (countBadge) countBadge.textContent = `${formatNumber(openList.length)} BDs`;
-
-      if (openList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-8 px-4 text-center text-slate-400">Nenhum BD em aberto encontrado para o filtro atual.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = openList.map(r => `
-        <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition">
-          <td class="py-3 px-4 text-center font-mono font-bold text-blue-600 dark:text-blue-400">${r.bd}</td>
-          <td class="py-3 px-4 text-center font-medium text-slate-800 dark:text-slate-100">${r.cliente}</td>
-          <td class="py-3 px-4 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">${r.cluster}</td>
-          <td class="py-3 px-4 text-center text-xs font-mono text-slate-600 dark:text-slate-300">${r.dataInicio || "-"}</td>
-          <td class="py-3 px-4 text-center text-xs font-semibold text-slate-700 dark:text-slate-200">${r.diaAbertura > 0 ? `${String(r.diaAbertura).padStart(2, "0")}/${String(r.mesAbertura || 12).padStart(2, "0")}/2026` : "Backlog Ant."}</td>
-          <td class="py-3 px-4 text-center text-xs font-semibold text-slate-600 dark:text-slate-300">${r.gestor}</td>
-          <td class="py-3 px-4 text-center">
-            <span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-              Em Fila
-            </span>
-          </td>
+          <td class="py-3 px-4 font-semibold text-slate-800 dark:text-slate-100">${c.cluster}</td>
+          <td class="py-3 px-4 font-medium text-blue-600 dark:text-blue-400">${formatNumber(c.entrante)}</td>
+          <td class="py-3 px-4 font-medium text-emerald-600 dark:text-emerald-400">${formatNumber(c.produzido)}</td>
+          <td class="py-3 px-4 font-semibold text-indigo-600 dark:text-indigo-400">${c.vazao}%</td>
+          <td class="py-3 px-4 text-xs font-mono text-slate-600 dark:text-slate-300">${formatMinutesToHours(c.tmaMin)} (${c.tmaMin}m)</td>
         </tr>
       `).join("");
     }
 
     // =========================================================================
-    // 7. GRÁFICOS INTERATIVOS COM RÓTULOS DE DADOS (CHART.JS + DATALABELS)
+    // 5. PLUGIN DE SOMBREAMENTO DE FINAIS DE SEMANA + OS 2 GRÁFICOS (IMAGEM 1)
     // =========================================================================
-    function getChartThemeTokens() {
-      const isDark = document.documentElement.classList.contains("dark");
+    function createWeekendHighlightPlugin(daysArray, isDark) {
       return {
-        isDark,
-        textColor: isDark ? "#cbd5e1" : "#334155",
-        gridColor: isDark ? "rgba(148, 163, 184, 0.12)" : "rgba(148, 163, 184, 0.22)",
-        labelBgDark: "rgba(15, 23, 42, 0.85)"
+        id: "weekendHighlight",
+        beforeDatasetsDraw(chart) {
+          const { ctx, chartArea, scales: { x } } = chart;
+          if (!chartArea || !x) return;
+
+          ctx.save();
+          ctx.fillStyle = isDark ? "rgba(148, 163, 184, 0.07)" : "rgba(203, 213, 225, 0.25)";
+
+          const step = x.ticks.length > 1 ? Math.abs(x.getPixelForTick(1) - x.getPixelForTick(0)) : 50;
+          daysArray.forEach((dia, idx) => {
+            if (isWeekendDay(dia)) {
+              const centerX = x.getPixelForTick(idx);
+              ctx.fillRect(centerX - step / 2, chartArea.top, step, chartArea.bottom - chartArea.top);
+            }
+          });
+          ctx.restore();
+        }
       };
     }
 
-    function renderDailyComboChart() {
-      const canvas = document.getElementById("dailyComboChart");
-      if (!canvas || typeof Chart === "undefined") return;
+    function getThemeColors() {
+      const isDark = document.documentElement.classList.contains("dark");
+      return {
+        isDark,
+        text: isDark ? "#cbd5e1" : "#334155",
+        grid: isDark ? "rgba(148, 163, 184, 0.12)" : "rgba(148, 163, 184, 0.22)",
+        labelStrong: isDark ? "#f8fafc" : "#0f172a",
+        labelMuted: isDark ? "#94a3b8" : "#475569"
+      };
+    }
+
+    // GRÁFICO 1: Fluxo Diário: Entrante × Produzido
+    function renderFluxoDiarioChart() {
+      const canvas = document.getElementById("fluxoDiarioChart");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
+      if (fluxoChartInstance) fluxoChartInstance.destroy();
 
-      if (dailyChartInstance) {
-        dailyChartInstance.destroy();
-        dailyChartInstance = null;
-      }
+      const t = getThemeColors();
+      const labels = filteredDailySummary.map(d => `${String(d.dia).padStart(2, "0")}/12`);
+      const daysArr = filteredDailySummary.map(d => d.dia);
+      const entranteData = filteredDailySummary.map(d => d.entrante);
+      const produzidoData = filteredDailySummary.map(d => d.produzido);
+      const maxVal = Math.max(100, ...entranteData, ...produzidoData);
 
-      const tokens = getChartThemeTokens();
-      const labels = dailyMetrics.map(d => d.label);
-      const entranteData = dailyMetrics.map(d => d.entrante);
-      const produzidoData = dailyMetrics.map(d => d.produzido);
-      const estoqueData = dailyMetrics.map(d => d.estoqueRestante);
-
-      const maxVal = Math.max(10, ...entranteData, ...produzidoData, ...estoqueData);
-      const suggestedMax = Math.ceil((maxVal * 1.18) / 20) * 20;
-
-      dailyChartInstance = new Chart(ctx, {
+      fluxoChartInstance = new Chart(ctx, {
         type: "bar",
+        plugins: [createWeekendHighlightPlugin(daysArr, t.isDark)],
         data: {
           labels,
           datasets: [
             {
-              label: "Entrante (Abertura)",
+              label: "Entrante",
               data: entranteData,
-              backgroundColor: "rgba(59, 130, 246, 0.85)",
-              borderColor: "#3b82f6",
-              borderWidth: 1,
-              borderRadius: 6,
-              order: 2,
+              backgroundColor: "#2563eb",
+              borderRadius: { topLeft: 4, topRight: 4 },
+              barPercentage: 0.85,
+              categoryPercentage: 0.65,
               datalabels: {
                 display: true,
                 anchor: "end",
                 align: "top",
                 offset: 2,
-                color: tokens.isDark ? "#93c5fd" : "#1d4ed8",
-                font: { weight: "bold", size: 11 }
+                color: t.labelStrong,
+                font: { weight: "700", size: 11 }
               }
             },
             {
-              label: "Produzido (Encerramento)",
+              label: "Produzido",
               data: produzidoData,
-              backgroundColor: "rgba(16, 185, 129, 0.85)",
-              borderColor: "#10b981",
-              borderWidth: 1,
-              borderRadius: 6,
-              order: 3,
+              backgroundColor: "#10b981",
+              borderRadius: { topLeft: 4, topRight: 4 },
+              barPercentage: 0.85,
+              categoryPercentage: 0.65,
               datalabels: {
                 display: true,
                 anchor: "end",
                 align: "top",
                 offset: 2,
-                color: tokens.isDark ? "#6ee7b7" : "#047857",
-                font: { weight: "bold", size: 11 }
-              }
-            },
-            {
-              type: "line",
-              label: "Estoque Inicial do Dia",
-              data: estoqueData,
-              borderColor: "#f59e0b",
-              backgroundColor: "#f59e0b",
-              borderWidth: 3,
-              pointRadius: 5,
-              pointHoverRadius: 7,
-              pointBackgroundColor: "#fbbf24",
-              pointBorderColor: tokens.isDark ? "#0f172a" : "#ffffff",
-              pointBorderWidth: 2,
-              tension: 0.25,
-              order: 1,
-              datalabels: {
-                display: true,
-                anchor: "end",
-                align: "top",
-                offset: 6,
-                backgroundColor: "rgba(245, 158, 11, 0.95)",
-                borderRadius: 6,
-                padding: { top: 2, bottom: 2, left: 6, right: 6 },
-                color: "#0f172a",
-                font: { weight: "800", size: 11 }
+                color: t.labelStrong,
+                font: { weight: "700", size: 11 }
               }
             }
           ]
@@ -1453,304 +870,109 @@
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
-          layout: { padding: { top: 24, right: 12, left: 6, bottom: 4 } },
+          layout: { padding: { top: 22, right: 8, left: 4 } },
           plugins: {
             legend: { display: false },
             tooltip: {
               backgroundColor: "rgba(15, 23, 42, 0.95)",
-              padding: 12,
-              cornerRadius: 10
+              padding: 10,
+              cornerRadius: 8
             }
           },
           scales: {
             x: {
               grid: { display: false },
-              ticks: { color: tokens.textColor, font: { weight: "600", size: 12 } }
+              ticks: { color: t.text, font: { weight: "600", size: 11 } }
             },
             y: {
               beginAtZero: true,
-              suggestedMax,
-              grid: { color: tokens.gridColor },
-              ticks: { color: tokens.textColor, font: { size: 11 } }
+              suggestedMax: Math.ceil((maxVal * 1.18) / 50) * 50,
+              grid: { color: t.grid },
+              ticks: { color: t.text, font: { size: 11 } }
             }
           }
         }
       });
     }
 
-    function renderRegionalAvgDailyChart() {
-      const canvas = document.getElementById("regionalAvgDailyChart");
-      if (!canvas || typeof Chart === "undefined") return;
+    // GRÁFICO 2: Composição do Estoque (Barras Empilhadas + Linha Tracejada + Total | %)
+    function renderComposicaoEstoqueChart() {
+      const canvas = document.getElementById("composicaoEstoqueChart");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
+      if (composicaoChartInstance) composicaoChartInstance.destroy();
 
-      if (regionalAvgChartInstance) {
-        regionalAvgChartInstance.destroy();
-        regionalAvgChartInstance = null;
-      }
+      const t = getThemeColors();
+      const labels = filteredDailySummary.map(d => `${String(d.dia).padStart(2, "0")}/12`);
+      const daysArr = filteredDailySummary.map(d => d.dia);
+      const emTelaData = filteredDailySummary.map(d => d.estoqueReal);
+      const tramitadoData = filteredDailySummary.map(d => d.tramitado);
+      const totalData = filteredDailySummary.map(d => d.estoque || (d.estoqueReal + d.tramitado));
+      const maxTotal = Math.max(100, ...totalData);
 
-      const tokens = getChartThemeTokens();
-      const sortedByAvg = [...clusterMetricsList].sort((a, b) => b.mediaDiariaEntrante - a.mediaDiariaEntrante);
-      const labels = sortedByAvg.map(c => c.cluster);
-      const avgData = sortedByAvg.map(c => c.mediaDiariaEntrante);
-      const maxAvg = Math.max(10, ...avgData);
-
-      regionalAvgChartInstance = new Chart(ctx, {
+      composicaoChartInstance = new Chart(ctx, {
         type: "bar",
+        plugins: [createWeekendHighlightPlugin(daysArr, t.isDark)],
         data: {
           labels,
           datasets: [
             {
-              label: "Média Diária de Entrante (BDs/dia)",
-              data: avgData,
-              backgroundColor: "rgba(6, 182, 212, 0.88)",
-              borderColor: "#06b6d4",
-              borderWidth: 1,
-              borderRadius: 8,
-              maxBarThickness: 64,
+              label: "Estoque Real (Em Tela - Gestor O&M)",
+              data: emTelaData,
+              backgroundColor: "#f59e0b",
+              stack: "estoque",
+              barPercentage: 0.72,
+              categoryPercentage: 0.78,
+              order: 2,
               datalabels: {
-                labels: {
-                  topAvg: {
-                    display: true,
-                    anchor: "end",
-                    align: "top",
-                    offset: 4,
-                    color: tokens.isDark ? "#67e8f9" : "#0e7490",
-                    font: { weight: "bold", size: 11 },
-                    formatter: (val) => `${Number(val).toFixed(1).replace(".", ",")} BDs/dia`
-                  },
-                  bottomTotal: {
-                    display: true,
-                    anchor: "start",
-                    align: "end",
-                    offset: 6,
-                    color: "#ffffff",
-                    font: { weight: "800", size: 11 },
-                    formatter: (val, context) => {
-                      const total = sortedByAvg[context.dataIndex]?.entrante || 0;
-                      return formatNumber(total);
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { top: 28, right: 12, left: 8 } },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "rgba(15, 23, 42, 0.95)",
-              callbacks: {
-                label: (ctx) => {
-                  const item = sortedByAvg[ctx.dataIndex];
-                  const avgFmt = Number(ctx.parsed.y).toFixed(1).replace(".", ",");
-                  return ` Média: ${avgFmt} BDs/dia (Total: ${formatNumber(item?.entrante || 0)} BDs)`;
-                }
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: { color: tokens.textColor, font: { weight: "600", size: 12 } }
-            },
-            y: {
-              beginAtZero: true,
-              suggestedMax: Math.ceil(maxAvg * 1.24),
-              grid: { color: tokens.gridColor },
-              ticks: { color: tokens.textColor, font: { size: 11 } }
-            }
-          }
-        }
-      });
-    }
-
-    function updateClusterChart() {
-      const canvas = document.getElementById("clusterChart");
-      if (!canvas || typeof Chart === "undefined") return;
-      const ctx = canvas.getContext("2d");
-
-      if (clusterChartInstance) {
-        clusterChartInstance.destroy();
-        clusterChartInstance = null;
-      }
-
-      const mode = document.getElementById("cluster-chart-metric")?.value || "volume";
-      const tokens = getChartThemeTokens();
-      const labels = clusterMetricsList.map(c => c.cluster);
-
-      if (mode === "tma") {
-        const tmaData = clusterMetricsList.map(c => c.tmaMin);
-        const maxTma = Math.max(60, ...tmaData);
-        clusterChartInstance = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels,
-            datasets: [
-              {
-                label: "TMA Médio (min)",
-                data: tmaData,
-                backgroundColor: "rgba(168, 85, 247, 0.85)",
-                borderColor: "#a855f7",
-                borderWidth: 1,
-                borderRadius: 6,
-                datalabels: {
-                  display: true,
-                  anchor: "end",
-                  align: "right",
-                  offset: 4,
-                  color: tokens.isDark ? "#d8b4fe" : "#6b21a8",
-                  font: { weight: "bold", size: 11 },
-                  formatter: (val) => `${val}m`
-                }
-              }
-            ]
-          },
-          options: {
-            indexAxis: "y",
-            responsive: true,
-            maintainAspectRatio: false,
-            layout: { padding: { right: 44 } },
-            plugins: {
-              legend: { display: false }
-            },
-            scales: {
-              x: {
-                beginAtZero: true,
-                suggestedMax: Math.ceil(maxTma * 1.2),
-                grid: { color: tokens.gridColor },
-                ticks: { color: tokens.textColor, font: { size: 11 } }
-              },
-              y: {
-                grid: { display: false },
-                ticks: { color: tokens.textColor, font: { weight: "600", size: 11 } }
-              }
-            }
-          }
-        });
-        return;
-      }
-
-      const entranteData = clusterMetricsList.map(c => c.entrante);
-      const produzidoData = clusterMetricsList.map(c => c.produzido);
-      const estoqueData = clusterMetricsList.map(c => c.estoque);
-      const maxVol = Math.max(10, ...entranteData, ...produzidoData);
-
-      clusterChartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "Entrante",
-              data: entranteData,
-              backgroundColor: "rgba(59, 130, 246, 0.85)",
-              borderRadius: 4,
-              datalabels: {
-                display: true,
-                anchor: "end",
-                align: "right",
-                offset: 3,
-                color: tokens.isDark ? "#93c5fd" : "#1d4ed8",
-                font: { weight: "bold", size: 10 }
+                display: (c) => c.dataset.data[c.dataIndex] >= 18,
+                anchor: "center",
+                align: "center",
+                color: "#0f172a",
+                font: { weight: "700", size: 11 }
               }
             },
             {
-              label: "Produzido",
-              data: produzidoData,
-              backgroundColor: "rgba(16, 185, 129, 0.85)",
-              borderRadius: 4,
+              label: "Tramitado (Outro Gestor)",
+              data: tramitadoData,
+              backgroundColor: "#6366f1",
+              stack: "estoque",
+              borderRadius: { topLeft: 4, topRight: 4 },
+              barPercentage: 0.72,
+              categoryPercentage: 0.78,
+              order: 3,
               datalabels: {
-                display: true,
-                anchor: "end",
-                align: "right",
-                offset: 3,
-                color: tokens.isDark ? "#6ee7b7" : "#047857",
-                font: { weight: "bold", size: 10 }
+                display: (c) => c.dataset.data[c.dataIndex] >= 15,
+                anchor: "center",
+                align: "center",
+                color: "#ffffff",
+                font: { weight: "700", size: 11 }
               }
             },
             {
-              label: "Estoque",
-              data: estoqueData,
-              backgroundColor: "rgba(245, 158, 11, 0.9)",
-              borderRadius: 4,
-              datalabels: {
-                display: (ctx) => ctx.dataset.data[ctx.dataIndex] > 0,
-                anchor: "end",
-                align: "right",
-                offset: 3,
-                color: tokens.isDark ? "#fcd34d" : "#b45309",
-                font: { weight: "bold", size: 10 }
-              }
-            }
-          ]
-        },
-        options: {
-          indexAxis: "y",
-          responsive: true,
-          maintainAspectRatio: false,
-          layout: { padding: { right: 36 } },
-          plugins: {
-            legend: {
-              position: "bottom",
-              labels: { color: tokens.textColor, boxWidth: 10, font: { size: 11 } }
-            }
-          },
-          scales: {
-            x: {
-              beginAtZero: true,
-              suggestedMax: Math.ceil(maxVol * 1.18),
-              grid: { color: tokens.gridColor },
-              ticks: { color: tokens.textColor, font: { size: 11 } }
-            },
-            y: {
-              grid: { display: false },
-              ticks: { color: tokens.textColor, font: { weight: "600", size: 11 } }
-            }
-          }
-        }
-      });
-    }
-
-    function renderTmaDailyChart() {
-      const canvas = document.getElementById("tmaDailyChart");
-      if (!canvas || typeof Chart === "undefined") return;
-      const ctx = canvas.getContext("2d");
-
-      if (tmaChartInstance) {
-        tmaChartInstance.destroy();
-        tmaChartInstance = null;
-      }
-
-      const tokens = getChartThemeTokens();
-      const labels = dailyMetrics.map(d => d.label);
-      const tmaData = dailyMetrics.map(d => d.tmaMin);
-      const maxTma = Math.max(60, ...tmaData);
-
-      tmaChartInstance = new Chart(ctx, {
-        type: "bar",
-        data: {
-          labels,
-          datasets: [
-            {
-              label: "TMA Médio (min)",
-              data: tmaData,
-              backgroundColor: "rgba(168, 85, 247, 0.85)",
-              borderColor: "#a855f7",
-              borderWidth: 1,
-              borderRadius: 8,
-              maxBarThickness: 56,
+              type: "line",
+              label: "Total Estoque",
+              data: totalData,
+              borderColor: t.isDark ? "rgba(148, 163, 184, 0.55)" : "rgba(100, 116, 139, 0.55)",
+              borderWidth: 1.5,
+              borderDash: [4, 4],
+              pointRadius: 2.5,
+              pointBackgroundColor: t.isDark ? "#cbd5e1" : "#64748b",
+              fill: false,
+              tension: 0.15,
+              order: 1,
               datalabels: {
                 display: true,
                 anchor: "end",
                 align: "top",
-                offset: 4,
-                color: tokens.isDark ? "#d8b4fe" : "#6b21a8",
-                font: { weight: "bold", size: 11 },
-                formatter: (val) => `${val}m (${formatMinutesToHours(val)})`
+                offset: 5,
+                color: t.labelStrong,
+                font: { weight: "700", size: 10 },
+                formatter: (val, context) => {
+                  const row = filteredDailySummary[context.dataIndex];
+                  if (!row) return val;
+                  return `${row.estoque} | ${row.pctTramitacao}`;
+                }
               }
             }
           ]
@@ -1758,26 +980,36 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 26, right: 12, left: 8 } },
+          interaction: { mode: "index", intersect: false },
+          layout: { padding: { top: 30, right: 12, left: 4 } },
           plugins: {
             legend: { display: false },
             tooltip: {
               backgroundColor: "rgba(15, 23, 42, 0.95)",
+              padding: 10,
+              cornerRadius: 8,
               callbacks: {
-                label: (ctx) => ` TMA: ${ctx.parsed.y} min (${formatMinutesToHours(ctx.parsed.y)})`
+                afterBody: (items) => {
+                  const idx = items[0]?.dataIndex;
+                  const row = filteredDailySummary[idx];
+                  if (!row) return "";
+                  return `\n% Tramitação: ${row.pctTramitacao}`;
+                }
               }
             }
           },
           scales: {
             x: {
+              stacked: true,
               grid: { display: false },
-              ticks: { color: tokens.textColor, font: { weight: "600", size: 12 } }
+              ticks: { color: t.text, font: { weight: "600", size: 11 } }
             },
             y: {
+              stacked: true,
               beginAtZero: true,
-              suggestedMax: Math.ceil(maxTma * 1.22),
-              grid: { color: tokens.gridColor },
-              ticks: { color: tokens.textColor, font: { size: 11 } }
+              suggestedMax: Math.ceil((maxTotal * 1.25) / 50) * 50,
+              grid: { color: t.grid },
+              ticks: { color: t.text, font: { size: 11 } }
             }
           }
         }
@@ -1785,965 +1017,129 @@
     }
 
     // =========================================================================
-    // 8. EXPORTAÇÃO EXECUTIVA (EXCEL, PDF VISUAL, PNG PAINEL, GRÁFICOS E CSV)
+    // 6. EXPORTAÇÃO (EXCEL, PDF, PNG E CSV)
     // =========================================================================
     function toggleExportMenu(event) {
       if (event) event.stopPropagation();
-      const menu = document.getElementById("export-dropdown-menu");
-      if (menu) menu.classList.toggle("hidden");
+      document.getElementById("export-dropdown-menu")?.classList.toggle("hidden");
     }
 
-    function closeExportMenu() {
-      const menu = document.getElementById("export-dropdown-menu");
-      if (menu && !menu.classList.contains("hidden")) {
-        menu.classList.add("hidden");
-      }
-    }
-
-    document.addEventListener("click", function (event) {
+    document.addEventListener("click", (e) => {
       const wrapper = document.getElementById("export-dropdown-wrapper");
-      if (wrapper && !wrapper.contains(event.target)) {
-        closeExportMenu();
+      if (wrapper && !wrapper.contains(e.target)) {
+        document.getElementById("export-dropdown-menu")?.classList.add("hidden");
       }
     });
 
-    function setExportLoading(isLoading, labelText = "Exportar Relatório") {
-      const btn = document.getElementById("btn-export-report");
-      const label = document.getElementById("export-btn-label");
-      if (!btn || !label) return;
-      btn.disabled = isLoading;
-      btn.classList.toggle("opacity-75", isLoading);
-      btn.classList.toggle("cursor-wait", isLoading);
-      label.textContent = labelText;
-    }
-
-    function getFilterFileSuffix() {
-      const gestor = document.getElementById("filter-gestor").value;
-      const cluster = document.getElementById("filter-cluster").value.replace(/\s+/g, "_");
-      const dia = document.getElementById("filter-dia").value;
-      const parts = ["B2B_OM"];
-      if (gestor !== "ALL") parts.push(gestor.replace(/[^a-zA-Z0-9]/g, ""));
-      if (cluster !== "ALL") parts.push(cluster);
-      if (dia !== "ALL") parts.push(`Dia${String(dia).padStart(2, "0")}`);
-      return parts.join("_");
-    }
-
     async function handleExport(mode) {
-      closeExportMenu();
-      try {
-        if (mode === "xlsx") {
-          setExportLoading(true, "Gerando Excel...");
-          await exportExcelWorkbook();
-        } else if (mode === "pdf") {
-          setExportLoading(true, "Gerando PDF...");
-          await exportPanelPDF();
-        } else if (mode === "png-panel") {
-          setExportLoading(true, "Capturando PNG...");
-          await exportPanelPNG();
-        } else if (mode === "png-charts") {
-          setExportLoading(true, "Exportando Gráficos...");
-          exportIndividualChartsPNG();
-        } else if (mode === "all") {
-          setExportLoading(true, "Gerando Excel + PDF...");
-          await exportExcelWorkbook();
-          await exportPanelPDF();
-          showToast("Pacote completo (Excel + PDF Visual) exportado!", "success");
-        }
-      } catch (err) {
-        console.error("Erro na exportação:", err);
-        showToast("Ocorreu um erro ao gerar o arquivo de exportação.", "error");
-      } finally {
-        setExportLoading(false, "Exportar Relatório");
-      }
+      document.getElementById("export-dropdown-menu")?.classList.add("hidden");
+      if (mode === "xlsx") await exportExcel();
+      else if (mode === "pdf") await exportPDF();
+      else if (mode === "png-panel") await exportPanelPNG();
+      else if (mode === "png-charts") exportChartsPNG();
     }
 
-    function renderCleanLightChartBase64(type) {
-      return new Promise((resolve) => {
-        const offCanvas = document.createElement("canvas");
-        offCanvas.width = type === "combo" ? 1120 : type === "cluster" ? 760 : 1120;
-        offCanvas.height = type === "regionalAvg" ? 380 : 460;
-        const ctx = offCanvas.getContext("2d");
-
-        const whiteBgPlugin = {
-          id: "solidWhiteBg",
-          beforeDraw: (chart) => {
-            const c = chart.ctx;
-            c.save();
-            c.globalCompositeOperation = "destination-over";
-            c.fillStyle = "#ffffff";
-            c.fillRect(0, 0, chart.width, chart.height);
-            c.restore();
-          }
-        };
-
-        const textColor = "#1e293b";
-        const gridColor = "rgba(148, 163, 184, 0.28)";
-        let tempChart = null;
-
-        if (type === "combo") {
-          const labels = dailyMetrics.map(d => d.label);
-          const entranteData = dailyMetrics.map(d => d.entrante);
-          const produzidoData = dailyMetrics.map(d => d.produzido);
-          const estoqueData = dailyMetrics.map(d => d.estoqueRestante);
-          const maxVal = Math.max(10, ...entranteData, ...produzidoData, ...estoqueData);
-          const suggestedMax = Math.ceil((maxVal * 1.2) / 20) * 20;
-
-          tempChart = new Chart(ctx, {
-            type: "bar",
-            plugins: [whiteBgPlugin],
-            data: {
-              labels,
-              datasets: [
-                {
-                  label: "Entrante (Abertura)",
-                  data: entranteData,
-                  backgroundColor: "rgba(37, 99, 235, 0.88)",
-                  borderColor: "#1d4ed8",
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  order: 2,
-                  datalabels: {
-                    display: true,
-                    anchor: "end",
-                    align: "top",
-                    offset: 3,
-                    color: "#1d4ed8",
-                    font: { weight: "bold", size: 12 }
-                  }
-                },
-                {
-                  label: "Produzido (Encerramento)",
-                  data: produzidoData,
-                  backgroundColor: "rgba(5, 150, 105, 0.88)",
-                  borderColor: "#047857",
-                  borderWidth: 1,
-                  borderRadius: 6,
-                  order: 3,
-                  datalabels: {
-                    display: true,
-                    anchor: "end",
-                    align: "top",
-                    offset: 3,
-                    color: "#047857",
-                    font: { weight: "bold", size: 12 }
-                  }
-                },
-                {
-                  type: "line",
-                  label: "Estoque Inicial do Dia",
-                  data: estoqueData,
-                  borderColor: "#d97706",
-                  backgroundColor: "#f59e0b",
-                  borderWidth: 3,
-                  pointRadius: 6,
-                  pointBackgroundColor: "#fbbf24",
-                  pointBorderColor: "#ffffff",
-                  pointBorderWidth: 2,
-                  tension: 0.25,
-                  order: 1,
-                  datalabels: {
-                    display: true,
-                    anchor: "end",
-                    align: "top",
-                    offset: 7,
-                    backgroundColor: "#f59e0b",
-                    borderRadius: 6,
-                    padding: { top: 2, bottom: 2, left: 7, right: 7 },
-                    color: "#0f172a",
-                    font: { weight: "800", size: 12 }
-                  }
-                }
-              ]
-            },
-            options: {
-              responsive: false,
-              animation: false,
-              layout: { padding: { top: 28, right: 16, left: 10, bottom: 8 } },
-              plugins: {
-                title: {
-                  display: true,
-                  text: "Evolução Diária: Entrante × Produzido × Estoque Inicial",
-                  color: "#0f172a",
-                  font: { size: 15, weight: "bold" },
-                  padding: { bottom: 10 }
-                },
-                legend: {
-                  display: true,
-                  position: "top",
-                  labels: { color: textColor, font: { size: 12, weight: "600" } }
-                }
-              },
-              scales: {
-                x: {
-                  grid: { display: false },
-                  ticks: { color: textColor, font: { weight: "700", size: 12 } }
-                },
-                y: {
-                  beginAtZero: true,
-                  suggestedMax,
-                  grid: { color: gridColor },
-                  ticks: { color: textColor, font: { size: 11 } }
-                }
-              }
-            }
-          });
-        } else if (type === "cluster") {
-          const labels = clusterMetricsList.map(c => c.cluster);
-          const entranteData = clusterMetricsList.map(c => c.entrante);
-          const produzidoData = clusterMetricsList.map(c => c.produzido);
-          const estoqueData = clusterMetricsList.map(c => c.estoque);
-          const maxVol = Math.max(10, ...entranteData, ...produzidoData);
-
-          tempChart = new Chart(ctx, {
-            type: "bar",
-            plugins: [whiteBgPlugin],
-            data: {
-              labels,
-              datasets: [
-                {
-                  label: "Entrante",
-                  data: entranteData,
-                  backgroundColor: "rgba(37, 99, 235, 0.88)",
-                  borderRadius: 4,
-                  datalabels: {
-                    display: true,
-                    anchor: "end",
-                    align: "right",
-                    offset: 4,
-                    color: "#1d4ed8",
-                    font: { weight: "bold", size: 11 }
-                  }
-                },
-                {
-                  label: "Produzido",
-                  data: produzidoData,
-                  backgroundColor: "rgba(5, 150, 105, 0.88)",
-                  borderRadius: 4,
-                  datalabels: {
-                    display: true,
-                    anchor: "end",
-                    align: "right",
-                    offset: 4,
-                    color: "#047857",
-                    font: { weight: "bold", size: 11 }
-                  }
-                },
-                {
-                  label: "Estoque",
-                  data: estoqueData,
-                  backgroundColor: "rgba(245, 158, 11, 0.92)",
-                  borderRadius: 4,
-                  datalabels: {
-                    display: (c) => c.dataset.data[c.dataIndex] > 0,
-                    anchor: "end",
-                    align: "right",
-                    offset: 4,
-                    color: "#b45309",
-                    font: { weight: "bold", size: 11 }
-                  }
-                }
-              ]
-            },
-            options: {
-              indexAxis: "y",
-              responsive: false,
-              animation: false,
-              layout: { padding: { top: 12, right: 44, left: 8, bottom: 8 } },
-              plugins: {
-                title: {
-                  display: true,
-                  text: "Comparativo por Cluster (Entrante × Produzido × Estoque)",
-                  color: "#0f172a",
-                  font: { size: 14, weight: "bold" },
-                  padding: { bottom: 8 }
-                },
-                legend: {
-                  position: "bottom",
-                  labels: { color: textColor, boxWidth: 12, font: { size: 11, weight: "600" } }
-                }
-              },
-              scales: {
-                x: {
-                  beginAtZero: true,
-                  suggestedMax: Math.ceil(maxVol * 1.2),
-                  grid: { color: gridColor },
-                  ticks: { color: textColor, font: { size: 11 } }
-                },
-                y: {
-                  grid: { display: false },
-                  ticks: { color: textColor, font: { weight: "700", size: 11 } }
-                }
-              }
-            }
-          });
-        } else if (type === "regionalAvg") {
-          const sortedByAvg = [...clusterMetricsList].sort((a, b) => b.mediaDiariaEntrante - a.mediaDiariaEntrante);
-          const labels = sortedByAvg.map(c => c.cluster);
-          const avgData = sortedByAvg.map(c => c.mediaDiariaEntrante);
-          const maxAvg = Math.max(10, ...avgData);
-
-          tempChart = new Chart(ctx, {
-            type: "bar",
-            plugins: [whiteBgPlugin],
-            data: {
-              labels,
-              datasets: [
-                {
-                  label: "Média Diária de Entrante (BDs/dia)",
-                  data: avgData,
-                  backgroundColor: "rgba(8, 145, 178, 0.9)",
-                  borderColor: "#0e7490",
-                  borderWidth: 1,
-                  borderRadius: 8,
-                  maxBarThickness: 68,
-                  datalabels: {
-                    labels: {
-                      topAvg: {
-                        display: true,
-                        anchor: "end",
-                        align: "top",
-                        offset: 4,
-                        color: "#0e7490",
-                        font: { weight: "bold", size: 12 },
-                        formatter: (val) => `${Number(val).toFixed(1).replace(".", ",")} BDs/dia`
-                      },
-                      bottomTotal: {
-                        display: true,
-                        anchor: "start",
-                        align: "end",
-                        offset: 6,
-                        color: "#ffffff",
-                        font: { weight: "800", size: 12 },
-                        formatter: (val, context) => {
-                          const total = sortedByAvg[context.dataIndex]?.entrante || 0;
-                          return formatNumber(total);
-                        }
-                      }
-                    }
-                  }
-                }
-              ]
-            },
-            options: {
-              responsive: false,
-              animation: false,
-              layout: { padding: { top: 28, right: 16, left: 10, bottom: 8 } },
-              plugins: {
-                title: {
-                  display: true,
-                  text: "Média Diária de Entrante por Regional (Cluster)",
-                  color: "#0f172a",
-                  font: { size: 15, weight: "bold" },
-                  padding: { bottom: 10 }
-                },
-                legend: { display: false }
-              },
-              scales: {
-                x: {
-                  grid: { display: false },
-                  ticks: { color: textColor, font: { weight: "700", size: 12 } }
-                },
-                y: {
-                  beginAtZero: true,
-                  suggestedMax: Math.ceil(maxAvg * 1.24),
-                  grid: { color: gridColor },
-                  ticks: { color: textColor, font: { size: 11 } }
-                }
-              }
-            }
-          });
-        }
-
-        const base64 = offCanvas.toDataURL("image/png");
-        if (tempChart) tempChart.destroy();
-        resolve(base64);
-      });
-    }
-
-    async function exportExcelWorkbook() {
-      if (typeof ExcelJS === "undefined") {
-        showToast("Biblioteca ExcelJS indisponível no momento.", "error");
-        return;
-      }
-
+    async function exportExcel() {
       const wb = new ExcelJS.Workbook();
-      wb.creator = "Portal Executivo B2B O&M";
-      wb.created = new Date();
-
-      const thinBorder = {
-        top: { style: "thin", color: { argb: "FFCBD5E1" } },
-        left: { style: "thin", color: { argb: "FFCBD5E1" } },
-        bottom: { style: "thin", color: { argb: "FFCBD5E1" } },
-        right: { style: "thin", color: { argb: "FFCBD5E1" } }
-      };
-
-      const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F172A" } };
-      const subHeaderFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E293B" } };
-      const zebraFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
-      const totalFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
-
-      const wsDash = wb.addWorksheet("Dashboard", {
-        views: [{ showGridLines: true }]
-      });
-
-      wsDash.columns = [
-        { width: 24 },
-        { width: 20 },
-        { width: 22 },
-        { width: 18 },
-        { width: 24 },
-        { width: 20 },
-        { width: 22 },
-        { width: 6 },
-        { width: 24 },
-        { width: 15 },
-        { width: 15 },
-        { width: 17 },
-        { width: 17 },
-        { width: 20 }
+      const ws = wb.addWorksheet("Resumo_Diario");
+      ws.columns = [
+        { header: "Data", key: "data", width: 15 },
+        { header: "Entrante", key: "entrante", width: 14 },
+        { header: "Produzido", key: "produzido", width: 14 },
+        { header: "Estoque", key: "estoque", width: 14 },
+        { header: "Estoque Real (Em Tela)", key: "estoqueReal", width: 22 },
+        { header: "Tramitado", key: "tramitado", width: 14 },
+        { header: "% Tramitação", key: "pctTramitacao", width: 16 }
       ];
-
-      wsDash.mergeCells("A1:N1");
-      const titleCell = wsDash.getCell("A1");
-      titleCell.value = "PAINEL EXECUTIVO B2B O&M — ENTRANTE × PRODUZIDO × ESTOQUE INICIAL";
-      titleCell.font = { name: "Calibri", size: 15, bold: true, color: { argb: "FFFFFFFF" } };
-      titleCell.fill = headerFill;
-      titleCell.alignment = { vertical: "middle", horizontal: "center" };
-      wsDash.getRow(1).height = 32;
-
-      const selGestor = document.getElementById("filter-gestor").value;
-      const selCluster = document.getElementById("filter-cluster").value;
-      const selDia = document.getElementById("filter-dia").value;
-      const nowStr = new Date().toLocaleString("pt-BR");
-      const filterDesc = `Gestor: ${selGestor === "ALL" ? "Todos" : selGestor}  |  Cluster: ${selCluster === "ALL" ? "Todos" : selCluster}  |  Período: ${selDia === "ALL" ? "Todos os Dias" : `Dia ${String(selDia).padStart(2, "0")}/12/2026`}  |  Extraído em: ${nowStr}`;
-
-      wsDash.mergeCells("A2:N2");
-      const subTitleCell = wsDash.getCell("A2");
-      subTitleCell.value = filterDesc;
-      subTitleCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE2E8F0" } };
-      subTitleCell.fill = subHeaderFill;
-      subTitleCell.alignment = { vertical: "middle", horizontal: "center" };
-      wsDash.getRow(2).height = 22;
-
-      const totalEntrante = dailyMetrics.reduce((a, b) => a + b.entrante, 0);
-      const totalProduzido = dailyMetrics.reduce((a, b) => a + b.produzido, 0);
-      const estoqueFinal = dailyMetrics.length > 0 ? dailyMetrics[dailyMetrics.length - 1].estoqueFinal : 0;
-      const vazaoPct = totalEntrante > 0 ? `${((totalProduzido / totalEntrante) * 100).toFixed(1).replace(".", ",")}%` : "100,0%";
-      const closedAll = filteredRecords.filter(r => r.diaEncerramento > 0 && r.tempoProd !== null && !isNaN(r.tempoProd));
-      const overallTma = closedAll.length > 0
-        ? Math.round(closedAll.reduce((a, b) => a + b.tempoProd, 0) / closedAll.length)
-        : 0;
-
-      const kpiCards = [
-        { cols: ["A", "B"], label: "TOTAL ENTRANTE", val: totalEntrante, sub: "BDs abertos no período", bg: "FFEFF6FF", accent: "FF1D4ED8" },
-        { cols: ["C", "D"], label: "TOTAL PRODUZIDO", val: totalProduzido, sub: "BDs baixados", bg: "FFECFDF5", accent: "FF047857" },
-        { cols: ["E", "F"], label: "ESTOQUE RESTANTE", val: estoqueFinal, sub: "Fila acumulada atual", bg: "FFFFFBEB", accent: "FFB45309" },
-        { cols: ["G", "I"], label: "TAXA DE VAZÃO", val: vazaoPct, sub: "Produzido ÷ Entrante", bg: "FFEEF2FF", accent: "FF4338CA" },
-        { cols: ["J", "N"], label: "MÉDIA DIÁRIA DE ENTRANTE", val: `${(totalEntrante / Math.max(1, dailyMetrics.length)).toFixed(1).replace(".", ",")} BDs/dia`, sub: `Base de ${dailyMetrics.length} dias analisados`, bg: "FFECFEFF", accent: "FF0E7490" }
-      ];
-
-      wsDash.getRow(4).height = 20;
-      wsDash.getRow(5).height = 28;
-      wsDash.getRow(6).height = 18;
-
-      kpiCards.forEach(k => {
-        const rangeTitle = `${k.cols[0]}4:${k.cols[1]}4`;
-        const rangeVal = `${k.cols[0]}5:${k.cols[1]}5`;
-        const rangeSub = `${k.cols[0]}6:${k.cols[1]}6`;
-
-        wsDash.mergeCells(rangeTitle);
-        wsDash.mergeCells(rangeVal);
-        wsDash.mergeCells(rangeSub);
-
-        const cTitle = wsDash.getCell(`${k.cols[0]}4`);
-        cTitle.value = k.label;
-        cTitle.font = { name: "Calibri", size: 9, bold: true, color: { argb: "FF475569" } };
-        cTitle.alignment = { horizontal: "center", vertical: "middle" };
-
-        const cVal = wsDash.getCell(`${k.cols[0]}5`);
-        cVal.value = k.val;
-        cVal.font = { name: "Calibri", size: 16, bold: true, color: { argb: k.accent } };
-        cVal.alignment = { horizontal: "center", vertical: "middle" };
-
-        const cSub = wsDash.getCell(`${k.cols[0]}6`);
-        cSub.value = k.sub;
-        cSub.font = { name: "Calibri", size: 9, color: { argb: "FF64748B" } };
-        cSub.alignment = { horizontal: "center", vertical: "middle" };
-
-        const startColIdx = wsDash.getColumn(k.cols[0]).number;
-        const endColIdx = wsDash.getColumn(k.cols[1]).number;
-        for (let r = 4; r <= 6; r++) {
-          for (let c = startColIdx; c <= endColIdx; c++) {
-            const cell = wsDash.getRow(r).getCell(c);
-            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: k.bg } };
-            cell.border = {
-              top: r === 4 ? { style: "medium", color: { argb: k.accent } } : undefined,
-              bottom: r === 6 ? { style: "thin", color: { argb: "FFCBD5E1" } } : undefined,
-              left: c === startColIdx ? { style: "thin", color: { argb: "FFCBD5E1" } } : undefined,
-              right: c === endColIdx ? { style: "thin", color: { argb: "FFCBD5E1" } } : undefined
-            };
-          }
-        }
-      });
-
-      const [imgComboB64, imgClusterB64, imgRegionalAvgB64] = await Promise.all([
-        renderCleanLightChartBase64("combo"),
-        renderCleanLightChartBase64("cluster"),
-        renderCleanLightChartBase64("regionalAvg")
-      ]);
-
-      const idCombo = wb.addImage({ base64: imgComboB64, extension: "png" });
-      const idCluster = wb.addImage({ base64: imgClusterB64, extension: "png" });
-      const idRegionalAvg = wb.addImage({ base64: imgRegionalAvgB64, extension: "png" });
-
-      wsDash.addImage(idCombo, {
-        tl: { col: 0, row: 7 },
-        ext: { width: 760, height: 325 }
-      });
-
-      wsDash.addImage(idCluster, {
-        tl: { col: 8, row: 7 },
-        ext: { width: 560, height: 325 }
-      });
-
-      wsDash.addImage(idRegionalAvg, {
-        tl: { col: 0, row: 24.5 },
-        ext: { width: 760, height: 270 }
-      });
-
-      const clusterTableStartRow = 26;
-      wsDash.mergeCells(`I${clusterTableStartRow}:N${clusterTableStartRow}`);
-      const cSecTitle = wsDash.getCell(`I${clusterTableStartRow}`);
-      cSecTitle.value = "RESUMO CONSOLIDADO POR CLUSTER";
-      cSecTitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-      cSecTitle.fill = headerFill;
-      cSecTitle.alignment = { horizontal: "center", vertical: "middle" };
-      wsDash.getRow(clusterTableStartRow).height = 24;
-
-      const cHeaders = ["Cluster", "Entrante", "Produzido", "Estoque Atual", "Taxa Vazão", "TMA Médio"];
-      const cHeaderRow = wsDash.getRow(clusterTableStartRow + 1);
-      cHeaderRow.height = 22;
-      cHeaders.forEach((h, idx) => {
-        const cell = cHeaderRow.getCell(9 + idx);
-        cell.value = h;
-        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-        cell.fill = subHeaderFill;
-        cell.alignment = { horizontal: "center", vertical: "middle" };
-        cell.border = thinBorder;
-      });
-
-      clusterMetricsList.forEach((c, idx) => {
-        const r = wsDash.getRow(clusterTableStartRow + 2 + idx);
-        r.height = 20;
-        const vals = [
-          c.cluster,
-          c.entrante,
-          c.produzido,
-          c.estoque,
-          `${c.vazao}%`,
-          `${formatMinutesToHours(c.tmaMin)} (${c.tmaMin}m)`
-        ];
-        vals.forEach((v, cIdx) => {
-          const cell = r.getCell(9 + cIdx);
-          cell.value = v;
-          cell.font = {
-            name: "Calibri",
-            size: 10,
-            bold: cIdx === 0 || cIdx === 3,
-            color: { argb: cIdx === 1 ? "FF1D4ED8" : cIdx === 2 ? "FF047857" : cIdx === 3 ? "FFB45309" : "FF1E293B" }
-          };
-          if (idx % 2 === 1) cell.fill = zebraFill;
-          cell.alignment = { horizontal: "center", vertical: "middle" };
-          cell.border = thinBorder;
-        });
-      });
-
-      const cTotRowIdx = clusterTableStartRow + 2 + clusterMetricsList.length;
-      const cTotRow = wsDash.getRow(cTotRowIdx);
-      cTotRow.height = 22;
-      const totClusterEntrante = clusterMetricsList.reduce((a, b) => a + b.entrante, 0);
-      const totClusterProduzido = clusterMetricsList.reduce((a, b) => a + b.produzido, 0);
-      const totClusterEstoque = clusterMetricsList.reduce((a, b) => a + b.estoque, 0);
-      const totClusterVazao = totClusterEntrante > 0
-        ? `${((totClusterProduzido / totClusterEntrante) * 100).toFixed(1).replace(".", ",")}%`
-        : "100,0%";
-
-      [
-        "TOTAL GERAL",
-        totClusterEntrante,
-        totClusterProduzido,
-        totClusterEstoque,
-        totClusterVazao,
-        `${formatMinutesToHours(overallTma)} (${overallTma}m)`
-      ].forEach((v, cIdx) => {
-        const cell = cTotRow.getCell(9 + cIdx);
-        cell.value = v;
-        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F172A" } };
-        cell.fill = totalFill;
-        cell.alignment = { horizontal: "center", vertical: "middle" };
-        cell.border = thinBorder;
-      });
-
-      const dailyTableStartRow = Math.max(40, cTotRowIdx + 2);
-      wsDash.mergeCells(`A${dailyTableStartRow}:G${dailyTableStartRow}`);
-      const dSecTitle = wsDash.getCell(`A${dailyTableStartRow}`);
-      dSecTitle.value = "RESUMO DIÁRIO CONSOLIDADO — B2B O&M";
-      dSecTitle.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-      dSecTitle.fill = headerFill;
-      dSecTitle.alignment = { horizontal: "center", vertical: "middle" };
-      wsDash.getRow(dailyTableStartRow).height = 24;
-
-      const dHeaders = [
-        "Dia",
-        "Entrante (Abertura)",
-        "Produzido (Encerramento)",
-        "Saldo do Dia",
-        "Estoque Inicial do Dia",
-        "Status da Fila",
-        "TMA Médio"
-      ];
-      const dHeaderRow = wsDash.getRow(dailyTableStartRow + 1);
-      dHeaderRow.height = 22;
-      dHeaders.forEach((h, idx) => {
-        const cell = dHeaderRow.getCell(1 + idx);
-        cell.value = h;
-        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-        cell.fill = subHeaderFill;
-        cell.alignment = { horizontal: "center", vertical: "middle" };
-        cell.border = thinBorder;
-      });
-
-      dailyMetrics.forEach((d, idx) => {
-        const r = wsDash.getRow(dailyTableStartRow + 2 + idx);
-        r.height = 20;
-        const statusStr = d.saldoDia > 0 ? "Acúmulo" : d.saldoDia < 0 ? "Redução Fila" : "Equilíbrio";
-        const vals = [
-          `${d.label}/2026`,
-          d.entrante,
-          d.produzido,
-          d.saldoDia,
-          d.estoqueRestante,
-          statusStr,
-          `${formatMinutesToHours(d.tmaMin)} (${d.tmaMin}m)`
-        ];
-        vals.forEach((v, cIdx) => {
-          const cell = r.getCell(1 + cIdx);
-          cell.value = v;
-          let fontColor = "FF1E293B";
-          if (cIdx === 1) fontColor = "FF1D4ED8";
-          else if (cIdx === 2) fontColor = "FF047857";
-          else if (cIdx === 3) fontColor = d.saldoDia > 0 ? "FFBE123C" : d.saldoDia < 0 ? "FF047857" : "FF475569";
-          else if (cIdx === 4) fontColor = "FFB45309";
-
-          cell.font = {
-            name: "Calibri",
-            size: 10,
-            bold: cIdx === 0 || cIdx === 3 || cIdx === 4,
-            color: { argb: fontColor }
-          };
-          if (idx % 2 === 1) cell.fill = zebraFill;
-          cell.alignment = { horizontal: "center", vertical: "middle" };
-          cell.border = thinBorder;
-        });
-      });
-
-      const dTotRow = wsDash.getRow(dailyTableStartRow + 2 + dailyMetrics.length);
-      dTotRow.height = 22;
-      [
-        "TOTAL PERÍODO",
-        totalEntrante,
-        totalProduzido,
-        totalEntrante - totalProduzido,
-        estoqueFinal,
-        "Saldo Final",
-        `${formatMinutesToHours(overallTma)} (${overallTma}m)`
-      ].forEach((v, cIdx) => {
-        const cell = dTotRow.getCell(1 + cIdx);
-        cell.value = v;
-        cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF0F172A" } };
-        cell.fill = totalFill;
-        cell.alignment = { horizontal: "center", vertical: "middle" };
-        cell.border = thinBorder;
-      });
-
-      function appendStyledSheet(sheetName, columns, rowsData) {
-        const ws = wb.addWorksheet(sheetName);
-        ws.columns = columns;
-        const hRow = ws.getRow(1);
-        hRow.height = 24;
-        columns.forEach((col, i) => {
-          const cell = hRow.getCell(i + 1);
-          cell.value = col.header;
-          cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
-          cell.fill = headerFill;
-          cell.alignment = { horizontal: "center", vertical: "middle" };
-          cell.border = thinBorder;
-        });
-
-        rowsData.forEach((rowObj, rIdx) => {
-          const row = ws.addRow(rowObj);
-          row.height = 20;
-          row.eachCell((cell) => {
-            cell.font = { name: "Calibri", size: 10, color: { argb: "FF1E293B" } };
-            if (rIdx % 2 === 1) cell.fill = zebraFill;
-            cell.alignment = { horizontal: "center", vertical: "middle" };
-            cell.border = thinBorder;
-          });
-        });
-      }
-
-      const dailySheetRows = dailyMetrics.map(d => ({
-        dia: `${d.label}/2026`,
+      filteredDailySummary.forEach(d => ws.addRow({
+        data: `${String(d.dia).padStart(2, "0")}/12/2026`,
         entrante: d.entrante,
         produzido: d.produzido,
-        saldo: d.saldoDia,
-        estoque: d.estoqueRestante,
-        status: d.saldoDia > 0 ? "Acúmulo" : d.saldoDia < 0 ? "Redução Fila" : "Equilíbrio",
-        tmaMin: d.tmaMin,
-        tmaFmt: formatMinutesToHours(d.tmaMin)
+        estoque: d.estoque,
+        estoqueReal: d.estoqueReal,
+        tramitado: d.tramitado,
+        pctTramitacao: d.pctTramitacao
       }));
-      dailySheetRows.push({
-        dia: "TOTAL PERÍODO",
-        entrante: totalEntrante,
-        produzido: totalProduzido,
-        saldo: totalEntrante - totalProduzido,
-        estoque: estoqueFinal,
-        status: "Saldo Final",
-        tmaMin: overallTma,
-        tmaFmt: formatMinutesToHours(overallTma)
-      });
-      appendStyledSheet("Resumo_Diario", [
-        { header: "Dia", key: "dia", width: 16 },
-        { header: "Entrante (Abertura)", key: "entrante", width: 22 },
-        { header: "Produzido (Encerramento)", key: "produzido", width: 25 },
-        { header: "Saldo do Dia", key: "saldo", width: 16 },
-        { header: "Estoque Inicial do Dia", key: "estoque", width: 24 },
-        { header: "Status da Fila", key: "status", width: 18 },
-        { header: "TMA Médio (min)", key: "tmaMin", width: 18 },
-        { header: "TMA Médio (h:m)", key: "tmaFmt", width: 18 }
-      ], dailySheetRows);
-
-      appendStyledSheet("Resumo_Cluster", [
-        { header: "Cluster", key: "cluster", width: 24 },
-        { header: "Entrante", key: "entrante", width: 16 },
-        { header: "Produzido", key: "produzido", width: 16 },
-        { header: "Estoque Restante", key: "estoque", width: 20 },
-        { header: "Taxa de Vazão (%)", key: "vazao", width: 20 },
-        { header: "TMA Médio (min)", key: "tmaMin", width: 18 },
-        { header: "TMA Médio (h:m)", key: "tmaFmt", width: 18 }
-      ], clusterMetricsList.map(c => ({
-        cluster: c.cluster,
-        entrante: c.entrante,
-        produzido: c.produzido,
-        estoque: c.estoque,
-        vazao: `${c.vazao}%`,
-        tmaMin: c.tmaMin,
-        tmaFmt: formatMinutesToHours(c.tmaMin)
-      })));
-
-      const openRows = filteredRecords
-        .filter(r => r.diaEncerramento === 0 || !r.dataFim)
-        .map(r => ({
-          bd: r.bd,
-          cliente: r.cliente,
-          cluster: r.cluster,
-          dataInicio: r.dataInicio,
-          diaAbertura: r.diaAbertura,
-          gestor: r.gestor,
-          status: "Em Fila"
-        }));
-      appendStyledSheet("BDs_Em_Aberto", [
-        { header: "Nº BD", key: "bd", width: 16 },
-        { header: "Cliente", key: "cliente", width: 46 },
-        { header: "Cluster", key: "cluster", width: 22 },
-        { header: "Data/Hora Abertura", key: "dataInicio", width: 22 },
-        { header: "Dia Abertura", key: "diaAbertura", width: 16 },
-        { header: "Gestor", key: "gestor", width: 14 },
-        { header: "Status", key: "status", width: 16 }
-      ], openRows.length > 0 ? openRows : [{
-        bd: "-",
-        cliente: "Nenhum BD em aberto no filtro selecionado.",
-        cluster: "-",
-        dataInicio: "-",
-        diaAbertura: "-",
-        gestor: "-",
-        status: "-"
-      }]);
-
-      appendStyledSheet("Base_Filtrada", [
-        { header: "BD", key: "bd", width: 15 },
-        { header: "Cliente", key: "cliente", width: 46 },
-        { header: "Data Início", key: "dataInicio", width: 20 },
-        { header: "Data Fim", key: "dataFim", width: 20 },
-        { header: "Cluster", key: "cluster", width: 22 },
-        { header: "Tempo Produção (min)", key: "tempoProd", width: 22 },
-        { header: "Gestor", key: "gestor", width: 14 },
-        { header: "Dia Abertura", key: "diaAbertura", width: 16 },
-        { header: "Dia Encerramento", key: "diaEncerramento", width: 18 }
-      ], filteredRecords.map(r => ({
-        bd: r.bd,
-        cliente: r.cliente,
-        dataInicio: r.dataInicio,
-        dataFim: r.dataFim || "",
-        cluster: r.cluster,
-        tempoProd: r.tempoProd !== null ? r.tempoProd : "",
-        gestor: r.gestor,
-        diaAbertura: r.diaAbertura,
-        diaEncerramento: r.diaEncerramento
-      })));
-
       const buffer = await wb.xlsx.writeBuffer();
-      const blob = new Blob([buffer], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      });
-      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.href = url;
-      link.download = `Relatorio_${getFilterFileSuffix()}.xlsx`;
-      document.body.appendChild(link);
+      link.href = URL.createObjectURL(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+      link.download = "Relatorio_B2B_OM_Estoque.xlsx";
       link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
-      showToast("Planilha Excel (.xlsx) com aba Dashboard e gráficos exportada!", "success");
+      showToast("Planilha Excel exportada!", "success");
     }
 
-    async function captureDashboardCanvas() {
+    async function exportPDF() {
       const target = document.getElementById("dashboard-capture-area");
-      if (!target || typeof html2canvas === "undefined") {
-        throw new Error("html2canvas indisponível.");
-      }
       const isDark = document.documentElement.classList.contains("dark");
-      return await html2canvas(target, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: isDark ? "#090d16" : "#f8fafc",
-        logging: false
-      });
-    }
-
-    async function exportPanelPDF() {
-      const canvas = await captureDashboardCanvas();
-      const imgData = canvas.toDataURL("image/png");
+      const canvas = await html2canvas(target, { scale: 2, backgroundColor: isDark ? "#090d16" : "#f8fafc" });
       const { jsPDF } = window.jspdf;
-
-      const pdf = new jsPDF({
-        orientation: "landscape",
-        unit: "mm",
-        format: "a4"
-      });
-
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 8;
-      const usableWidth = pageWidth - margin * 2;
-      const imgHeight = (canvas.height * usableWidth) / canvas.width;
-
-      let heightLeft = imgHeight;
-      let position = margin;
-
-      pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
-      heightLeft -= (pageHeight - margin * 2);
-
-      while (heightLeft > 0) {
-        position = heightLeft - imgHeight + margin;
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", margin, position, usableWidth, imgHeight);
-        heightLeft -= (pageHeight - margin * 2);
-      }
-
-      pdf.save(`Relatorio_Visual_${getFilterFileSuffix()}.pdf`);
-      showToast("Relatório Visual em PDF exportado com sucesso!", "success");
+      const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const w = pdf.internal.pageSize.getWidth() - 16;
+      const h = (canvas.height * w) / canvas.width;
+      pdf.addImage(canvas.toDataURL("image/png"), "PNG", 8, 8, w, h);
+      pdf.save("Relatorio_B2B_OM.pdf");
+      showToast("Relatório PDF exportado!", "success");
     }
 
     async function exportPanelPNG() {
-      const canvas = await captureDashboardCanvas();
-      const link = document.createElement("a");
-      link.download = `Painel_${getFilterFileSuffix()}.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      showToast("Imagem PNG completa do painel exportada!", "success");
-    }
-
-    function exportChartWithBackground(chartInstance, filename) {
-      if (!chartInstance || !chartInstance.canvas) return;
-      const srcCanvas = chartInstance.canvas;
-      const tmpCanvas = document.createElement("canvas");
-      tmpCanvas.width = srcCanvas.width;
-      tmpCanvas.height = srcCanvas.height;
-      const tCtx = tmpCanvas.getContext("2d");
-
+      const target = document.getElementById("dashboard-capture-area");
       const isDark = document.documentElement.classList.contains("dark");
-      tCtx.fillStyle = isDark ? "#0f172a" : "#ffffff";
-      tCtx.fillRect(0, 0, tmpCanvas.width, tmpCanvas.height);
-      tCtx.drawImage(srcCanvas, 0, 0);
-
+      const canvas = await html2canvas(target, { scale: 2, backgroundColor: isDark ? "#090d16" : "#f8fafc" });
       const link = document.createElement("a");
-      link.download = filename;
-      link.href = tmpCanvas.toDataURL("image/png");
-      document.body.appendChild(link);
+      link.download = "Painel_B2B_OM.png";
+      link.href = canvas.toDataURL("image/png");
       link.click();
-      document.body.removeChild(link);
+      showToast("PNG do painel exportado!", "success");
     }
 
-    function exportIndividualChartsPNG() {
-      const suffix = getFilterFileSuffix();
-      exportChartWithBackground(dailyChartInstance, `Grafico_Evolucao_Diaria_${suffix}.png`);
-      setTimeout(() => {
-        exportChartWithBackground(clusterChartInstance, `Grafico_Comparativo_Cluster_${suffix}.png`);
-      }, 250);
-      setTimeout(() => {
-        exportChartWithBackground(regionalAvgChartInstance, `Grafico_Media_Diaria_Regional_${suffix}.png`);
-        showToast("Os 3 gráficos foram baixados em PNG!", "success");
-      }, 500);
+    function exportChartsPNG() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const download = (chart, name) => {
+        if (!chart) return;
+        const c = document.createElement("canvas");
+        c.width = chart.canvas.width;
+        c.height = chart.canvas.height;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = isDark ? "#0f172a" : "#ffffff";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(chart.canvas, 0, 0);
+        const a = document.createElement("a");
+        a.download = name;
+        a.href = c.toDataURL("image/png");
+        a.click();
+      };
+      download(fluxoChartInstance, "Grafico_Fluxo_Diario.png");
+      setTimeout(() => download(composicaoChartInstance, "Grafico_Composicao_Estoque.png"), 300);
+      showToast("Os 2 gráficos foram baixados!", "success");
     }
 
     function exportSummaryCSV() {
-      const headers = ["Dia", "Entrante", "Produzido", "Saldo_Dia", "Estoque_Inicial_Dia", "TMA_Minutos"];
-      const rows = dailyMetrics.map(d => [
-        `${d.label}/2026`,
-        d.entrante,
-        d.produzido,
-        d.saldoDia,
-        d.estoqueRestante,
-        d.tmaMin
+      const headers = ["Data", "Entrante", "Produzido", "Estoque", "Estoque_Real_Em_Tela", "Tramitado", "Pct_Tramitacao"];
+      const rows = filteredDailySummary.map(d => [
+        `${String(d.dia).padStart(2, "0")}/12/2026`, d.entrante, d.produzido, d.estoque, d.estoqueReal, d.tramitado, d.pctTramitacao
       ]);
-
-      const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `Resumo_Diario_${getFilterFileSuffix()}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast("Resumo diário exportado em CSV!", "success");
+      const csv = "\uFEFF" + [headers.join(";"), ...rows.map(r => r.join(";"))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = "Resumo_Diario_B2B_OM.csv";
+      a.click();
+      showToast("CSV exportado!", "success");
     }
 
     // =========================================================================
-    // 9. ALTERNÂNCIA DE TEMA E INICIALIZAÇÃO DO PORTAL
+    // 7. TEMA E INICIALIZAÇÃO
     // =========================================================================
     function toggleTheme() {
       document.documentElement.classList.toggle("dark");
-      renderDailyComboChart();
-      updateClusterChart();
-      renderRegionalAvgDailyChart();
+      renderFluxoDiarioChart();
+      renderComposicaoEstoqueChart();
     }
 
     window.onload = function () {
-      try {
-        allRecords = buildEmbeddedRecords();
-        populateFilterOptions();
-        applyFilters();
-        updateLastReadTimestamp();
-        fetchSheetData(false);
-      } catch (err) {
-        console.error("Erro na inicialização do painel:", err);
-      }
+      populateFilterOptions();
+      applyFilters();
+      updateLastReadTimestamp();
+      fetchSheetData(false);
     };
   </script>
 </body>
