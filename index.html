@@ -1035,7 +1035,7 @@
     }
 
     // =========================================================================
-    // 5. FILTROS, CÁLCULO DE ESTOQUE (OPÇÃO 2: 91 NO 1º DIA + PROPAGAÇÃO) E UI
+    // 5. FILTROS, CÁLCULO DE ESTOQUE (BACKLOG 30/11 = 91 + SALDO DO DIA) E UI
     // =========================================================================
     function populateFilterOptions() {
       const gestorSelect = document.getElementById("filter-gestor");
@@ -1096,19 +1096,18 @@
       });
       const sortedDays = Array.from(allDaysSet).sort((a, b) => a - b);
 
-      // OPÇÃO 2: Fixa o estoque do 1º dia (01/12) em 91 no lugar de 83 e calcula os dias seguintes (Entrante - Produzido + Estoque Anterior)
-      let runningBacklog = prevMonthBacklogCount;
-      const fullTimeline = sortedDays.map((dia, index) => {
+      // Define 91 como estoque inicial (vindo de 30/11) e já aplica o saldo do dia 01/12
+      let runningBacklog = (selGestor === "O&M" && selCluster === "ALL")
+        ? 91
+        : prevMonthBacklogCount;
+
+      const fullTimeline = sortedDays.map((dia) => {
         const entrante = scopeRecords.filter(r => !r.isPrevMonthBacklog && r.diaAbertura === dia).length;
         const closedOnDay = scopeRecords.filter(r => r.diaEncerramento === dia);
         const produzido = closedOnDay.length;
         const saldoDia = entrante - produzido;
 
-        if (index === 0 && selGestor === "O&M" && selCluster === "ALL") {
-          runningBacklog = 91;
-        } else {
-          runningBacklog = Math.max(0, runningBacklog + saldoDia);
-        }
+        runningBacklog = Math.max(0, runningBacklog + saldoDia);
 
         const validTempos = closedOnDay.map(r => r.tempoProd).filter(t => t !== null && !isNaN(t));
         const tmaMin = validTempos.length > 0
@@ -1198,7 +1197,7 @@
 
       document.getElementById("kpi-estoque").textContent = formatNumber(estoqueAtual);
       document.getElementById("kpi-estoque-sub").textContent = prevMonthBacklogCount > 0
-        ? `Base 01/12: 91 | Pico: ${formatNumber(peakDay.estoqueRestante)} (${peakDay.label})`
+        ? `Backlog 30/11: 91 | Pico: ${formatNumber(peakDay.estoqueRestante)} (${peakDay.label})`
         : `Pico de ${formatNumber(peakDay.estoqueRestante)} BDs no dia ${peakDay.label}`;
 
       document.getElementById("kpi-vazao").textContent = `${vazaoPct}%`;
